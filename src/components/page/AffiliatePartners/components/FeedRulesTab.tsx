@@ -8,9 +8,10 @@ import {
   useCreateFeedRule,
   useUpdateFeedRule,
   useDeleteFeedRule,
+  useCloneFeedRule,
 } from '@/services/hooks/useAffiliates'
 import type { AffiliatePartnerFeedRule, CreateFeedRuleData } from '@/services/api/affiliates'
-import { Plus, Edit2, Trash2, ListChecks } from 'lucide-react'
+import { Plus, Edit2, Trash2, ListChecks, Copy } from 'lucide-react'
 import FeedRuleModal from './FeedRuleModal'
 import { useAffiliatePermissions } from '@/hooks/useAffiliatePermissions'
 import { formatFeedRuleCities } from '../utils/formatFeedRuleCities'
@@ -42,6 +43,7 @@ export default function FeedRulesTab() {
   const createMutation = useCreateFeedRule()
   const updateMutation = useUpdateFeedRule()
   const deleteMutation = useDeleteFeedRule()
+  const cloneMutation = useCloneFeedRule()
 
   const replaceFeedRulesParams = (next: { partner?: string; outboundOnly?: boolean }) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -79,6 +81,10 @@ export default function FeedRulesTab() {
     if (confirm('Are you sure you want to delete this feed rule?')) {
       await deleteMutation.mutateAsync({ ruleId: rule.id, partnerId: selectedPartnerId })
     }
+  }
+
+  const handleClone = async (rule: AffiliatePartnerFeedRule) => {
+    await cloneMutation.mutateAsync({ ruleId: rule.id, partnerId: selectedPartnerId })
   }
 
   const handleSubmit = async (data: CreateFeedRuleData) => {
@@ -236,6 +242,16 @@ export default function FeedRulesTab() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
+                      {canCreate && (
+                        <button
+                          onClick={() => handleClone(rule)}
+                          className="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors disabled:opacity-50"
+                          title="Clone"
+                          disabled={cloneMutation.isPending && cloneMutation.variables?.ruleId === rule.id}
+                        >
+                          <Copy className="w-4 h-4" />
+                        </button>
+                      )}
                       {canUpdate && (
                         <button
                           onClick={() => handleEdit(rule)}
