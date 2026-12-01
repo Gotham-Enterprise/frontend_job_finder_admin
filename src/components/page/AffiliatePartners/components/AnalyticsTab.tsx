@@ -9,6 +9,7 @@ import DatePicker from '@/components/form/date-picker'
 import type { AffiliateAnalytics, AffiliateConversionRow, AffiliateFeedJobCounts } from '@/services/api/affiliates'
 import ConversionAuditDrawer, { AuditBadge, AUDIT_FILTERS } from './ConversionAuditDrawer'
 import { useAffiliatePermissions } from '@/hooks/useAffiliatePermissions'
+import { formatFeedRuleCities } from '../utils/formatFeedRuleCities'
 
 type ViewMode = 'selling' | 'buying'
 
@@ -56,10 +57,6 @@ function slugifyForFilename(value: string): string {
 
 function formatFeedRuleStates(states: string[]): string {
   return states.length === 0 ? 'All' : states.join(', ')
-}
-
-function formatFeedRuleCities(cities: string[]): string {
-  return !cities?.length ? 'All' : cities.join(', ')
 }
 
 function downloadBuyingAnalyticsCsv({
@@ -140,7 +137,7 @@ function downloadBuyingAnalyticsCsv({
             target.specialtyName || '',
             target.workSetting || '',
             formatFeedRuleStates(target.states),
-            formatFeedRuleCities(target.cities),
+            formatFeedRuleCities(target.cities, target.cityRadiusMiles),
             target.jobCount,
             '',
           ]
@@ -892,7 +889,7 @@ export default function AnalyticsTab() {
                               </td>
                               <td className="px-6 py-4">
                                 <div className="text-sm text-gray-700 dark:text-gray-300">
-                                  {formatFeedRuleCities(target.cities)}
+                                  {formatFeedRuleCities(target.cities, target.cityRadiusMiles)}
                                 </div>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-right">
