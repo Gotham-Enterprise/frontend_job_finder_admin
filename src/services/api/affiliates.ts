@@ -892,6 +892,16 @@ export const deletePartnerFeedRule = async (ruleId: string): Promise<void> => {
   return apiDelete(`/api/admin/affiliates/feed-rules/${ruleId}`);
 };
 
+export const clonePartnerFeedRule = async (
+  ruleId: string
+): Promise<AffiliatePartnerFeedRule> => {
+  const response = await apiPost<{ success: boolean; data: AffiliatePartnerFeedRule }>(
+    `/api/admin/affiliates/feed-rules/${ruleId}/clone`,
+    {}
+  );
+  return response.data;
+};
+
 // ===== Co-Registration APIs (multi-partner) =====
 
 export interface CoRegRecord {
