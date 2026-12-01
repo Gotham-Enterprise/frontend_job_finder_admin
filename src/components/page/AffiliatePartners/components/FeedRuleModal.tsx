@@ -18,6 +18,7 @@ const US_STATE_NAME_TO_CODE: Record<string, string> = Object.fromEntries(
 const EMPTY_FORM: CreateFeedRuleData = {
   ruleGroupLabel: '',
   occupationName: '',
+  keyword: '',
   specialtyName: '',
   states: [],
   cities: [],
@@ -141,7 +142,8 @@ export default function FeedRuleModal({
     if (rule) {
       setForm({
         ruleGroupLabel: rule.ruleGroupLabel || '',
-        occupationName: rule.occupationName,
+        occupationName: rule.occupationName || '',
+        keyword: rule.keyword || '',
         specialtyName: rule.specialtyName || '',
         states: rule.states || [],
         cities: rule.cities || [],
@@ -212,7 +214,9 @@ export default function FeedRuleModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const errs: Record<string, string> = {}
-    if (!form.occupationName) errs.occupationName = 'Occupation is required'
+    if (!form.occupationName?.trim() && !form.keyword?.trim()) {
+      errs.keyword = 'Occupation or title keyword is required'
+    }
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
       return
@@ -241,6 +245,8 @@ export default function FeedRuleModal({
     onSubmit({
       ...form,
       ruleGroupLabel: form.ruleGroupLabel || undefined,
+      occupationName: form.occupationName?.trim() || null,
+      keyword: form.keyword?.trim() || null,
       specialtyName: form.specialtyName || null,
       cities,
       cityRadiusMiles,
@@ -254,10 +260,13 @@ export default function FeedRuleModal({
     })
   }
 
-  const occupationOptions = (occupationsData?.data ?? []).map((o) => ({
-    value: o.name,
-    label: o.name,
-  }))
+  const occupationOptions = [
+    { value: '', label: 'Any' },
+    ...(occupationsData?.data ?? []).map((o) => ({
+      value: o.name,
+      label: o.name,
+    })),
+  ]
 
   const workSettingOptions = [
     { value: '', label: 'Any' },
@@ -329,11 +338,11 @@ export default function FeedRuleModal({
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Occupation <span className="text-red-500">*</span>
+                Occupation
               </label>
               <Select
                 searchPlaceholder="Search occupations…"
-                placeholder={loadingOccupations ? 'Loading…' : 'Select occupation'}
+                placeholder={loadingOccupations ? 'Loading…' : 'Any'}
                 value={form.occupationName || ''}
                 options={occupationOptions}
                 onChange={(val) => {
@@ -341,8 +350,28 @@ export default function FeedRuleModal({
                   if (val !== form.occupationName) set('specialtyName', '')
                 }}
               />
-              {errors.occupationName && (
-                <p className="text-red-500 text-xs mt-1">{errors.occupationName}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Leave as Any to match any occupation. Occupation or title keyword is required.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Title keyword
+              </label>
+              <input
+                type="text"
+                value={form.keyword || ''}
+                onChange={(e) => set('keyword', e.target.value)}
+                maxLength={200}
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white"
+                placeholder="e.g., Licensed Mental Health Counselor"
+              />
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Matches job titles that contain this phrase. Case does not matter.
+              </p>
+              {errors.keyword && (
+                <p className="text-red-500 text-xs mt-1">{errors.keyword}</p>
               )}
             </div>
 
