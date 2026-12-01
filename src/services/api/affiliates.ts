@@ -46,6 +46,7 @@ export interface AffiliatePartnerFeedRule {
   specialtyName?: string | null;
   states: string[];
   cities: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting?: string | null;
   cpc?: number | null;
   cpa?: number | null;
@@ -216,6 +217,7 @@ export interface AffiliateFeedJobTargetCount {
   specialtyName: string | null;
   states: string[];
   cities: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting: string | null;
   jobCount: number;
 }
@@ -350,6 +352,7 @@ export interface CreateFeedRuleData {
   specialtyName?: string | null;
   states?: string[];
   cities?: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting?: string | null;
   cpc?: number | null;
   cpa?: number | null;
@@ -362,6 +365,7 @@ export interface UpdateFeedRuleData {
   specialtyName?: string | null;
   states?: string[];
   cities?: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting?: string | null;
   cpc?: number | null;
   cpa?: number | null;

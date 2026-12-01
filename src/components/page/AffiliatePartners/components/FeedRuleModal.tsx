@@ -9,6 +9,7 @@ import Select from '@/components/form/Select'
 import SelectCity from '@/components/molecules/SelectCity'
 import { US_STATES } from '@/constants/usStates'
 import { US_STATE_CODE_TO_NAME } from '@/lib/useStatesCities'
+import { formatFeedRuleCity } from '../utils/formatFeedRuleCities'
 
 const US_STATE_NAME_TO_CODE: Record<string, string> = Object.fromEntries(
   Object.entries(US_STATE_CODE_TO_NAME).map(([code, name]) => [name, code])
@@ -20,10 +21,63 @@ const EMPTY_FORM: CreateFeedRuleData = {
   specialtyName: '',
   states: [],
   cities: [],
+  cityRadiusMiles: null,
   workSetting: null,
   cpc: null,
   cpa: null,
   isActive: true,
+}
+
+function parseRadiusInput(raw: string): { miles: number | null; error?: string } {
+  const trimmed = raw.trim()
+  if (!trimmed) return { miles: null }
+  if (!/^\d+$/.test(trimmed)) {
+    return { miles: null, error: 'Radius must be a whole number from 1 to 100' }
+  }
+  const miles = Number(trimmed)
+  if (miles < 1 || miles > 100) {
+    return { miles: null, error: 'Radius must be a whole number from 1 to 100' }
+  }
+  return { miles }
+}
+
+function withCityRadius(
+  cities: string[],
+  radii: Record<string, number> | null | undefined,
+  token: string,
+  miles: number | null
+): { cities: string[]; cityRadiusMiles: Record<string, number> | null } {
+  const key = token.toLowerCase()
+  const existingIndex = cities.findIndex((entry) => entry.toLowerCase() === key)
+  const nextCities = existingIndex === -1 ? [...cities, token] : cities
+  const storedToken = existingIndex === -1 ? token : cities[existingIndex]
+  const nextRadii: Record<string, number> = {}
+  for (const [existingKey, value] of Object.entries(radii || {})) {
+    if (existingKey.toLowerCase() === key) continue
+    nextRadii[existingKey] = value
+  }
+  if (miles != null) nextRadii[storedToken] = miles
+  return {
+    cities: nextCities,
+    cityRadiusMiles: Object.keys(nextRadii).length ? nextRadii : null,
+  }
+}
+
+function withoutCity(
+  cities: string[],
+  radii: Record<string, number> | null | undefined,
+  token: string
+): { cities: string[]; cityRadiusMiles: Record<string, number> | null } {
+  const key = token.toLowerCase()
+  const nextRadii: Record<string, number> = {}
+  for (const [existingKey, value] of Object.entries(radii || {})) {
+    if (existingKey.toLowerCase() === key) continue
+    nextRadii[existingKey] = value
+  }
+  return {
+    cities: cities.filter((entry) => entry.toLowerCase() !== key),
+    cityRadiusMiles: Object.keys(nextRadii).length ? nextRadii : null,
+  }
 }
 
 interface FeedRuleModalProps {
@@ -45,6 +99,8 @@ export default function FeedRuleModal({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [cityStateName, setCityStateName] = useState('')
   const [cityName, setCityName] = useState('')
+  const [cityRadiusInput, setCityRadiusInput] = useState('')
+  const [cityError, setCityError] = useState('')
 
   const { data: occupationsData, isLoading: loadingOccupations } = useQuery({
     queryKey: ['dropdowns', 'occupations'],
@@ -89,6 +145,7 @@ export default function FeedRuleModal({
         specialtyName: rule.specialtyName || '',
         states: rule.states || [],
         cities: rule.cities || [],
+        cityRadiusMiles: rule.cityRadiusMiles || null,
         workSetting: rule.workSetting || null,
         cpc: rule.cpc ?? null,
         cpa: rule.cpa ?? null,
@@ -99,6 +156,8 @@ export default function FeedRuleModal({
     }
     setCityStateName('')
     setCityName('')
+    setCityRadiusInput('')
+    setCityError('')
     setErrors({})
   }, [rule, isOpen])
 
@@ -132,21 +191,22 @@ export default function FeedRuleModal({
   const addCity = () => {
     const city = cityName.trim()
     if (!city || !cityStateName) return
-    const token = `${city}, ${cityStateName}`
-    const existing = form.cities || []
-    if (existing.some((entry) => entry.toLowerCase() === token.toLowerCase())) {
-      setCityName('')
+    const parsed = parseRadiusInput(cityRadiusInput)
+    if (parsed.error) {
+      setCityError(parsed.error)
       return
     }
-    set('cities', [...existing, token])
+    const token = `${city}, ${cityStateName}`
+    const next = withCityRadius(form.cities || [], form.cityRadiusMiles, token, parsed.miles)
+    setForm((prev) => ({ ...prev, cities: next.cities, cityRadiusMiles: next.cityRadiusMiles }))
     setCityName('')
+    setCityRadiusInput('')
+    setCityError('')
   }
 
   const removeCity = (token: string) => {
-    set(
-      'cities',
-      (form.cities || []).filter((entry) => entry !== token)
-    )
+    const next = withoutCity(form.cities || [], form.cityRadiusMiles, token)
+    setForm((prev) => ({ ...prev, cities: next.cities, cityRadiusMiles: next.cityRadiusMiles }))
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -157,19 +217,33 @@ export default function FeedRuleModal({
       setErrors(errs)
       return
     }
-    const cities = [...(form.cities || [])]
+    let cities = [...(form.cities || [])]
+    let cityRadiusMiles = form.cityRadiusMiles ?? null
     const pendingCity = cityName.trim()
+    const pendingRadius = cityRadiusInput.trim()
+    if ((pendingCity && !cityStateName) || (!pendingCity && pendingRadius)) {
+      setCityError(
+        pendingCity ? 'Select a state for the city' : 'Choose a city before setting a radius'
+      )
+      return
+    }
     if (pendingCity && cityStateName) {
-      const token = `${pendingCity}, ${cityStateName}`
-      if (!cities.some((entry) => entry.toLowerCase() === token.toLowerCase())) {
-        cities.push(token)
+      const parsed = parseRadiusInput(cityRadiusInput)
+      if (parsed.error) {
+        setCityError(parsed.error)
+        return
       }
+      const token = `${pendingCity}, ${cityStateName}`
+      const next = withCityRadius(cities, cityRadiusMiles, token, parsed.miles)
+      cities = next.cities
+      cityRadiusMiles = next.cityRadiusMiles
     }
     onSubmit({
       ...form,
       ruleGroupLabel: form.ruleGroupLabel || undefined,
       specialtyName: form.specialtyName || null,
       cities,
+      cityRadiusMiles,
       workSetting: form.workSetting || null,
       cpc: form.cpc === null || form.cpc === undefined || form.cpc === ('' as unknown as number)
         ? null
@@ -334,7 +408,8 @@ export default function FeedRuleModal({
                 Cities
               </label>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                Optional. Leave empty to match all cities in the selected states
+                Optional. Leave empty to match all cities in the selected states. A radius
+                includes that city and surrounding cities, including neighboring states.
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <select
@@ -361,6 +436,22 @@ export default function FeedRuleModal({
                     placeholder={cityStateCode ? 'Search city' : 'Select a state first'}
                   />
                 </div>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  step={1}
+                  inputMode="numeric"
+                  value={cityRadiusInput}
+                  onChange={(e) => {
+                    setCityRadiusInput(e.target.value)
+                    if (cityError) setCityError('')
+                  }}
+                  placeholder="Exact"
+                  aria-label="Radius in miles"
+                  title="Radius in miles. Leave blank to match this city only."
+                  className="sm:w-24 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white"
+                />
                 <button
                   type="button"
                   onClick={addCity}
@@ -371,6 +462,7 @@ export default function FeedRuleModal({
                   Add
                 </button>
               </div>
+              {cityError && <p className="text-red-500 text-xs mt-1">{cityError}</p>}
               {(form.cities || []).length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
                   {(form.cities || []).map((token) => (
@@ -378,7 +470,7 @@ export default function FeedRuleModal({
                       key={token}
                       className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
                     >
-                      {token}
+                      {formatFeedRuleCity(token, form.cityRadiusMiles)}
                       <button
                         type="button"
                         onClick={() => removeCity(token)}

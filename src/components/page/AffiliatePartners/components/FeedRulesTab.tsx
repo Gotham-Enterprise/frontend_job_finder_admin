@@ -13,6 +13,7 @@ import type { AffiliatePartnerFeedRule, CreateFeedRuleData } from '@/services/ap
 import { Plus, Edit2, Trash2, ListChecks } from 'lucide-react'
 import FeedRuleModal from './FeedRuleModal'
 import { useAffiliatePermissions } from '@/hooks/useAffiliatePermissions'
+import { formatFeedRuleCities } from '../utils/formatFeedRuleCities'
 
 export default function FeedRulesTab() {
   const router = useRouter()
@@ -215,7 +216,7 @@ export default function FeedRulesTab() {
                     {rule.states.length === 0 ? 'All' : rule.states.join(', ')}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
-                    {!rule.cities?.length ? 'All' : rule.cities.join(', ')}
+                    {formatFeedRuleCities(rule.cities, rule.cityRadiusMiles)}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                     {rule.cpc != null ? `$${rule.cpc.toFixed(2)}` : '—'}
