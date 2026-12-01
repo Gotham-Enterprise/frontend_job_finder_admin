@@ -42,7 +42,8 @@ export interface AffiliatePartnerFeedRule {
   id: string;
   affiliatePartnerId: string;
   ruleGroupLabel?: string | null;
-  occupationName: string;
+  occupationName?: string | null;
+  keyword?: string | null;
   specialtyName?: string | null;
   states: string[];
   cities: string[];
@@ -213,7 +214,8 @@ export interface AffiliateAnalytics {
 export interface AffiliateFeedJobTargetCount {
   ruleId: string;
   ruleGroupLabel: string | null;
-  occupationName: string;
+  occupationName: string | null;
+  keyword?: string | null;
   specialtyName: string | null;
   states: string[];
   cities: string[];
@@ -348,7 +350,8 @@ export interface UpdatePartnerData {
 
 export interface CreateFeedRuleData {
   ruleGroupLabel?: string;
-  occupationName: string;
+  occupationName?: string | null;
+  keyword?: string | null;
   specialtyName?: string | null;
   states?: string[];
   cities?: string[];
@@ -361,7 +364,8 @@ export interface CreateFeedRuleData {
 
 export interface UpdateFeedRuleData {
   ruleGroupLabel?: string | null;
-  occupationName?: string;
+  occupationName?: string | null;
+  keyword?: string | null;
   specialtyName?: string | null;
   states?: string[];
   cities?: string[];
