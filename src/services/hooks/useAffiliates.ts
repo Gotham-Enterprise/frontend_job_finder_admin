@@ -25,6 +25,7 @@ import {
   createPartnerFeedRule,
   updatePartnerFeedRule,
   deletePartnerFeedRule,
+  clonePartnerFeedRule,
   getCoRegs,
   resendCoRegs,
   CoRegResendResponse,
@@ -641,6 +642,24 @@ export const useUpdateFeedRule = () => {
     onError: (error: any) => {
       const errorMessage = error.response?.data?.message || error.message || "Failed to update feed rule";
       showToast.error("Update Failed", errorMessage);
+    },
+  });
+};
+
+export const useCloneFeedRule = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ ruleId }: { ruleId: string; partnerId: string }) =>
+      clonePartnerFeedRule(ruleId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feedRules(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: [...affiliateQueryKeys.all, "feed-job-counts"] });
+      showToast.success("Rule Cloned", "Feed rule has been cloned as inactive.");
+    },
+    onError: (error: any) => {
+      const errorMessage = error.response?.data?.message || error.message || "Failed to clone feed rule";
+      showToast.error("Clone Failed", errorMessage);
     },
   });
 };
