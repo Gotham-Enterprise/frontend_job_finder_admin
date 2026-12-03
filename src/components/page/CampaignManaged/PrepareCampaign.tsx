@@ -31,7 +31,7 @@ const TIMEZONES = [
   "Hawaii Time (HST)",
 ];
 // How long a message may be (characters typed). Mirrors the backend limits.
-const SMS_BODY_MAX = 320;
+const SMS_BODY_MAX = 480;
 const EMAIL_BODY_MAX = 3000;
 
 const VARIABLES = ["{{first_name}}", "{{specialty}}", "{{location}}", "{{facility_name}}", "{{pay_rate}}", "{{apply_link}}"];
