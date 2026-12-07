@@ -290,9 +290,27 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
                     <EmailVerifiedBadge verified={supervisor.emailVerified} />
                   </TableCell>
 
-                  {/* Visibility in Find a Supervisor app */}
+                  {/* Visibility in Find a Supervisor app: a profile is public only once the
+                      email is verified AND the admin approved it AND the user hasn't hidden it. */}
                   <TableCell className="px-4 py-3 whitespace-nowrap">
-                    <VisibilityBadge hidden={supervisor.hideProfile} />
+                    <VisibilityBadge
+                      hidden={
+                        supervisor.hideProfile ||
+                        !supervisor.emailVerified ||
+                        supervisor.verificationStatus !== "APPROVED"
+                      }
+                      reason={
+                        supervisor.hideProfile
+                          ? "Hidden by user"
+                          : !supervisor.emailVerified
+                            ? "Email not verified"
+                            : supervisor.verificationStatus === "REJECTED"
+                              ? "Verification rejected"
+                              : supervisor.verificationStatus !== "APPROVED"
+                                ? "Pending approval"
+                                : undefined
+                      }
+                    />
                   </TableCell>
 
                   {/* Subscription: paid/free, plan, current billing period */}

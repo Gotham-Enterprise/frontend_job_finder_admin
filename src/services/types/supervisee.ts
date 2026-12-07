@@ -33,6 +33,9 @@ export interface Supervisee {
   budgetRangeEnd: number | null;
   superviseeOccupation: string | null;
   superviseeSpecialty: string | null;
+  /** Preceptee (student) program details; null for regular supervisees. */
+  schoolName?: string | null;
+  degreeProgram?: string | null;
   /** Whether the supervisee's profile is hidden from public listings; drives the Hide/Show action. */
   hideProfile: boolean;
   createdAt: string;

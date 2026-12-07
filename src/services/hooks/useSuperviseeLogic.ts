@@ -205,6 +205,7 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
     () => [
       { key: "name", label: "Name", sortKey: "fullName" },
       { key: "email", label: "Email" },
+      { key: "occupation", label: "Occupation" },
       { key: "state", label: "State", sortKey: "state" },
       { key: "format", label: "Preferred Format" },
       { key: "howSoon", label: "How Soon" },

@@ -131,6 +131,32 @@ const SuperviseeTable: React.FC<SuperviseeTableProps> = ({
                     {supervisee.email}
                   </TableCell>
 
+                  {/* Occupation (+ specialty); preceptees also show their degree program */}
+                  <TableCell className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                    {(() => {
+                      const occupation = supervisee.occupation?.name || supervisee.superviseeOccupation;
+                      const specialty = supervisee.specialty?.name || supervisee.superviseeSpecialty;
+                      if (!occupation && !specialty && !supervisee.degreeProgram) {
+                        return <span className="text-gray-400 italic">—</span>;
+                      }
+                      return (
+                        <div className="min-w-0">
+                          <p className="truncate max-w-[220px]">{occupation || "—"}</p>
+                          {specialty && (
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[220px]">
+                              {specialty}
+                            </p>
+                          )}
+                          {supervisee.degreeProgram && (
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[220px]">
+                              {supervisee.degreeProgram}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </TableCell>
+
                   <TableCell className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 whitespace-nowrap">
                     {formatUsStateCodeForDisplay(supervisee.state) || (
                       <span className="text-gray-400 italic">—</span>
