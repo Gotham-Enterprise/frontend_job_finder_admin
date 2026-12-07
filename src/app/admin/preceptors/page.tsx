@@ -5,7 +5,7 @@ import FullScreenSpinner from "@/components/ui/FullScreenSpinner";
 const PreceptorsPage: React.FC = () => {
   return (
     <Suspense fallback={<FullScreenSpinner isVisible={true} message="Loading preceptors..." />}>
-      <Supervisors variant="preceptors" />
+      <Supervisors mode="preceptors" />
     </Suspense>
   );
 };

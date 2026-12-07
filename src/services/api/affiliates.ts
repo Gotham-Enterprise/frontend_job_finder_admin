@@ -42,10 +42,12 @@ export interface AffiliatePartnerFeedRule {
   id: string;
   affiliatePartnerId: string;
   ruleGroupLabel?: string | null;
-  occupationName: string;
+  occupationName?: string | null;
+  keyword?: string | null;
   specialtyName?: string | null;
   states: string[];
   cities: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting?: string | null;
   cpc?: number | null;
   cpa?: number | null;
@@ -212,10 +214,12 @@ export interface AffiliateAnalytics {
 export interface AffiliateFeedJobTargetCount {
   ruleId: string;
   ruleGroupLabel: string | null;
-  occupationName: string;
+  occupationName: string | null;
+  keyword?: string | null;
   specialtyName: string | null;
   states: string[];
   cities: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting: string | null;
   jobCount: number;
 }
@@ -346,10 +350,12 @@ export interface UpdatePartnerData {
 
 export interface CreateFeedRuleData {
   ruleGroupLabel?: string;
-  occupationName: string;
+  occupationName?: string | null;
+  keyword?: string | null;
   specialtyName?: string | null;
   states?: string[];
   cities?: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting?: string | null;
   cpc?: number | null;
   cpa?: number | null;
@@ -358,10 +364,12 @@ export interface CreateFeedRuleData {
 
 export interface UpdateFeedRuleData {
   ruleGroupLabel?: string | null;
-  occupationName?: string;
+  occupationName?: string | null;
+  keyword?: string | null;
   specialtyName?: string | null;
   states?: string[];
   cities?: string[];
+  cityRadiusMiles?: Record<string, number> | null;
   workSetting?: string | null;
   cpc?: number | null;
   cpa?: number | null;
@@ -886,6 +894,16 @@ export const updatePartnerFeedRule = async (
 
 export const deletePartnerFeedRule = async (ruleId: string): Promise<void> => {
   return apiDelete(`/api/admin/affiliates/feed-rules/${ruleId}`);
+};
+
+export const clonePartnerFeedRule = async (
+  ruleId: string
+): Promise<AffiliatePartnerFeedRule> => {
+  const response = await apiPost<{ success: boolean; data: AffiliatePartnerFeedRule }>(
+    `/api/admin/affiliates/feed-rules/${ruleId}/clone`,
+    {}
+  );
+  return response.data;
 };
 
 // ===== Co-Registration APIs (multi-partner) =====

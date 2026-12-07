@@ -44,6 +44,7 @@ import {
   getSupervisorCredentialSelectOptions,
   isMedicalDirectorSupervisorType,
   isMonthlyOnlySupervisorType,
+  isPreceptorSupervisorType,
   isSupervisorTypeWithoutCertifications,
   supervisorYearsOfExperienceSelectOptions,
   WEEKLY_HOURS_AVAILABLE_OPTIONS,
@@ -157,18 +158,22 @@ export const EditSupervisorModal: React.FC<EditSupervisorModalProps> = ({
     return "Select city";
   }, [formData.state, citiesLoading, cityChoices.length]);
 
-  // Medical Director profiles cannot switch type (dedicated signup path);
-  // conversely no other profile may switch INTO Medical Director from edit.
+  // Medical Director and Preceptor profiles cannot switch type (dedicated
+  // signup paths, own plans and markets); conversely no other profile may
+  // switch INTO either from edit. The backend rejects such a change too.
   const isMedicalDirectorProfile = isMedicalDirectorSupervisorType(formData.supervisorType);
+  const isPreceptorProfile = isPreceptorSupervisorType(formData.supervisorType);
+  const typeLocked = isMedicalDirectorProfile || isPreceptorProfile;
 
   const supervisorTypeChoices = useMemo(
     () =>
       choicesOnly(
         supervisorTypesData
           .filter((t) => isMedicalDirectorProfile || !isMedicalDirectorSupervisorType(t.name))
+          .filter((t) => isPreceptorProfile || !isPreceptorSupervisorType(t.name))
           .map((t) => ({ label: t.name, value: t.name })),
       ),
-    [supervisorTypesData, isMedicalDirectorProfile],
+    [supervisorTypesData, isMedicalDirectorProfile, isPreceptorProfile],
   );
 
   const selectedType = useMemo(
@@ -608,11 +613,12 @@ export const EditSupervisorModal: React.FC<EditSupervisorModalProps> = ({
                       onChange={(v) => updateField("supervisorType", v)}
                       options={supervisorTypeChoices}
                       placeholder={supervisorTypesLoading ? "Loading…" : "Select supervisor type"}
-                      disabled={isMedicalDirectorProfile}
+                      disabled={typeLocked}
                     />
-                    {isMedicalDirectorProfile ? (
+                    {typeLocked ? (
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        The supervisor type cannot be changed for Medical Directors.
+                        The supervisor type cannot be changed for{" "}
+                        {isMedicalDirectorProfile ? "Medical Directors" : "Preceptors"}.
                       </p>
                     ) : null}
                   </FormField>

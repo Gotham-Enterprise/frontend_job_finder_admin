@@ -30,6 +30,7 @@ import {
   isSupervisorTypeWithoutCertifications,
 } from "@/constants/supervisorSignupOptions";
 import { CloseLineIcon } from "@/icons";
+import InAppPaymentsCard from "../components/InAppPaymentsCard";
 import {
   formatGenderIdentityForDisplay,
   formatLanguagesForDisplay,
@@ -39,8 +40,9 @@ import {
 
 interface ViewDetailsProps {
   id: string;
-  /** List page to return to — the Preceptors page renders this same view. */
-  listPath?: "/admin/supervisors" | "/admin/preceptors";
+  /** The list this was opened from (Supervisors, or Medical Directors). */
+  listPath?: string;
+  listLabel?: string;
 }
 
 function SectionCard({
@@ -85,8 +87,11 @@ function withVisibility(value: string, isPublic: boolean): React.ReactNode {
   );
 }
 
-export default function ViewDetails({ id, listPath = "/admin/supervisors" }: ViewDetailsProps) {
-  const listLabel = listPath === "/admin/preceptors" ? "Preceptors" : "Supervisors";
+export default function ViewDetails({
+  id,
+  listPath = "/admin/supervisors",
+  listLabel = "Supervisors",
+}: ViewDetailsProps) {
   const { data, isLoading, error, refetch } = useSupervisorDetails(id);
   const {
     certificateOptions,
@@ -613,6 +618,8 @@ export default function ViewDetails({ id, listPath = "/admin/supervisors" }: Vie
               <FieldRow label="Verification Notes At" value={formatDate(profile?.verificationNotesAt)} />
             ) : null}
           </SectionCard>
+
+          <InAppPaymentsCard supervisorId={id} />
 
           {/* Subscription — latest entitled row only (ACTIVE / TRIALING / PAST_DUE) */}
           {latestActiveSubscription && (

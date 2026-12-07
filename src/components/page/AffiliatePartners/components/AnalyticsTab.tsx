@@ -9,6 +9,7 @@ import DatePicker from '@/components/form/date-picker'
 import type { AffiliateAnalytics, AffiliateConversionRow, AffiliateFeedJobCounts } from '@/services/api/affiliates'
 import ConversionAuditDrawer, { AuditBadge, AUDIT_FILTERS } from './ConversionAuditDrawer'
 import { useAffiliatePermissions } from '@/hooks/useAffiliatePermissions'
+import { formatFeedRuleCities } from '../utils/formatFeedRuleCities'
 
 type ViewMode = 'selling' | 'buying'
 
@@ -58,10 +59,6 @@ function formatFeedRuleStates(states: string[]): string {
   return states.length === 0 ? 'All' : states.join(', ')
 }
 
-function formatFeedRuleCities(cities: string[]): string {
-  return !cities?.length ? 'All' : cities.join(', ')
-}
-
 function downloadBuyingAnalyticsCsv({
   partnerName,
   startDate,
@@ -102,6 +99,7 @@ function downloadBuyingAnalyticsCsv({
         'Partner name',
         'Job Target',
         'Occupation',
+        'Keyword',
         'Specialty',
         'Work Setting',
         'States',
@@ -123,6 +121,7 @@ function downloadBuyingAnalyticsCsv({
             '',
             '',
             '',
+            '',
             0,
             partner.uniqueJobCount,
           ]
@@ -136,11 +135,12 @@ function downloadBuyingAnalyticsCsv({
           [
             partner.partnerName,
             target.ruleGroupLabel || '',
-            target.occupationName,
+            target.occupationName || '',
+            target.keyword || '',
             target.specialtyName || '',
             target.workSetting || '',
             formatFeedRuleStates(target.states),
-            formatFeedRuleCities(target.cities),
+            formatFeedRuleCities(target.cities, target.cityRadiusMiles),
             target.jobCount,
             '',
           ]
@@ -152,6 +152,7 @@ function downloadBuyingAnalyticsCsv({
         [
           partner.partnerName,
           'Unique jobs (deduplicated)',
+          '',
           '',
           '',
           '',
@@ -828,6 +829,9 @@ export default function AnalyticsTab() {
                       Occupation
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Keyword
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Specialty
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -847,7 +851,7 @@ export default function AnalyticsTab() {
                 <tbody className="bg-white dark:bg-transparent divide-y divide-gray-200 dark:divide-gray-800">
                   {feedJobCountsLoading ? (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center">
+                      <td colSpan={9} className="px-6 py-12 text-center">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                       </td>
                     </tr>
@@ -872,7 +876,12 @@ export default function AnalyticsTab() {
                               </td>
                               <td className="px-6 py-4">
                                 <div className="text-sm text-gray-700 dark:text-gray-300">
-                                  {target.occupationName}
+                                  {target.occupationName || '—'}
+                                </div>
+                              </td>
+                              <td className="px-6 py-4">
+                                <div className="text-sm text-gray-700 dark:text-gray-300">
+                                  {target.keyword || '—'}
                                 </div>
                               </td>
                               <td className="px-6 py-4">
@@ -892,7 +901,7 @@ export default function AnalyticsTab() {
                               </td>
                               <td className="px-6 py-4">
                                 <div className="text-sm text-gray-700 dark:text-gray-300">
-                                  {formatFeedRuleCities(target.cities)}
+                                  {formatFeedRuleCities(target.cities, target.cityRadiusMiles)}
                                 </div>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-right">
@@ -910,7 +919,7 @@ export default function AnalyticsTab() {
                                   {partner.partnerName}
                                 </div>
                               </td>
-                              <td colSpan={6} className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                              <td colSpan={7} className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                                 No active job targets
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-right">
@@ -927,7 +936,7 @@ export default function AnalyticsTab() {
                           key={`${partner.partnerId}-unique`}
                           className="bg-gray-50 dark:bg-gray-900/40"
                         >
-                          <td className="px-6 py-3" colSpan={7}>
+                          <td className="px-6 py-3" colSpan={8}>
                             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                               Unique jobs for {partner.partnerName}
                             </span>
@@ -942,7 +951,7 @@ export default function AnalyticsTab() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                      <td colSpan={9} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                         No buying partners with an outbound feed
                       </td>
                     </tr>

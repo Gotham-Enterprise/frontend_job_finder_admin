@@ -91,11 +91,12 @@ const getPermissionForPath = (
     return null; // Dashboard is always accessible
   }
 
-  // Supervisors / supervisees are always accessible (no backend RBAC module yet for Find Supervisor)
+  // Supervisors / medical directors / preceptors / supervisees are always accessible (no backend RBAC module yet for Find Supervisor)
   if (
     pathname.startsWith("/admin/supervisors") ||
-    pathname.startsWith("/admin/supervisees") ||
+    pathname.startsWith("/admin/medical-directors") ||
     pathname.startsWith("/admin/preceptors") ||
+    pathname.startsWith("/admin/supervisees") ||
     pathname.startsWith("/admin/preceptees")
   ) {
     return null;

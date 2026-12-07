@@ -1,7 +1,7 @@
 import { SupervisorFilters, SupervisorsResponse } from "@/services/types/supervisor";
 
-/** Which list the page shows — Preceptors have their own page (and sidebar entry). */
-export type SupervisorListVariant = "supervisors" | "preceptors";
+/** Supervisors page, the Medical Directors page, or the Preceptors page (same list, own columns/copy). */
+export type SupervisorListMode = "supervisors" | "medicalDirectors" | "preceptors";
 
 export interface SupervisorListLabels {
   /** Plural heading, e.g. "Preceptors". */
@@ -12,13 +12,23 @@ export interface SupervisorListLabels {
   pluralLower: string;
 }
 
+export const SUPERVISOR_LIST_LABELS: Record<SupervisorListMode, SupervisorListLabels> = {
+  supervisors: { plural: "Supervisors", singular: "supervisor", pluralLower: "supervisors" },
+  medicalDirectors: {
+    plural: "Medical Directors",
+    singular: "medical director",
+    pluralLower: "medical directors",
+  },
+  preceptors: { plural: "Preceptors", singular: "preceptor", pluralLower: "preceptors" },
+};
+
 export interface SupervisorsProps {
   className?: string;
-  variant?: SupervisorListVariant;
+  mode?: SupervisorListMode;
 }
 
 export interface SupervisorHeaderProps {
-  labels?: SupervisorListLabels;
+  mode?: SupervisorListMode;
   totalCount: number;
   isPending: boolean;
   isLoading: boolean;
@@ -45,7 +55,7 @@ export interface SupervisorFiltersProps {
 }
 
 export interface SupervisorTableProps {
-  labels?: SupervisorListLabels;
+  mode?: SupervisorListMode;
   data: SupervisorsResponse | undefined;
   isLoading: boolean;
   tableColumns: Array<{ key: string; label: string; className?: string; sortKey?: string }>;

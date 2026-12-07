@@ -2,10 +2,10 @@ import React, { useRef } from "react";
 import Input from "../../../ui/input/Input";
 import FilterDropdown from "../../../ui/FilterDropdown";
 import { SearchIcon, FilterIcon } from "../../../ui/icons";
-import { SupervisorHeaderProps } from "@/services/types/SupervisorTypes";
+import { SUPERVISOR_LIST_LABELS, SupervisorHeaderProps } from "@/services/types/SupervisorTypes";
 
 const SupervisorHeader: React.FC<SupervisorHeaderProps> = ({
-  labels = { plural: "Supervisors", singular: "supervisor", pluralLower: "supervisors" },
+  mode = "supervisors",
   totalCount,
   isPending,
   isLoading,
@@ -25,9 +25,11 @@ const SupervisorHeader: React.FC<SupervisorHeaderProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center justify-between w-full">
           <div>
-            <h3 className="text-xl font-semibold text-gray-800 dark:text-white">{labels.plural}</h3>
+            <h3 className="text-xl font-semibold text-gray-800 dark:text-white">
+              {SUPERVISOR_LIST_LABELS[mode].plural}
+            </h3>
             <p className="text-sm text-gray-500 mt-1 dark:text-gray-400">
-              {totalCount || 0} total {labels.pluralLower}
+              {totalCount || 0} total {SUPERVISOR_LIST_LABELS[mode].pluralLower}
               {isPending && <span className="ml-2 text-xs text-primary">Updating...</span>}
             </p>
           </div>

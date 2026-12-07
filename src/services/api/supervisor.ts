@@ -28,6 +28,7 @@ export const supervisorApi = {
       if (filters.excludeSupervisorType) {
         queryParams.append("excludeSupervisorType", filters.excludeSupervisorType);
       }
+      if (filters.group) queryParams.append("group", filters.group);
       if (filters.subscriptionType) queryParams.append("subscriptionType", filters.subscriptionType);
       if (filters.emailVerified) queryParams.append("emailVerified", filters.emailVerified);
       SUBSCRIPTION_DATE_FILTER_KEYS.forEach((key) => {

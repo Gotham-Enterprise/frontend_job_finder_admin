@@ -8,5 +8,5 @@ interface PreceptorDetailsProps {
 export default async function PreceptorDetails({ params }: PreceptorDetailsProps) {
   const { id } = await params;
 
-  return <ViewDetails id={id} listPath="/admin/preceptors" />;
+  return <ViewDetails id={id} listPath="/admin/preceptors" listLabel="Preceptors" />;
 }
