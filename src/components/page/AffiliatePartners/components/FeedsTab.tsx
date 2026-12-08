@@ -165,11 +165,10 @@ function FeedRulesPanel({
                   </td>
                   <td className="px-3 py-2">
                     <span
-                      className={`inline-flex px-1.5 py-0.5 rounded-full text-xs font-medium ${
-                        rule.isActive
+                      className={`inline-flex px-1.5 py-0.5 rounded-full text-xs font-medium ${rule.isActive
                           ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                           : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-                      }`}
+                        }`}
                     >
                       {rule.isActive ? 'Active' : 'Inactive'}
                     </span>
@@ -288,11 +287,10 @@ function FeedRow({
 
             {/* Active / Inactive badge */}
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                feed.isActive
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${feed.isActive
                   ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                   : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
-              }`}
+                }`}
             >
               <Rss className="w-3 h-3" />
               {feed.isActive ? 'Active' : 'Inactive'}
@@ -360,11 +358,10 @@ function FeedRow({
             <button
               onClick={() => onToggleActive(feed)}
               disabled={isToggling}
-              className={`p-1.5 rounded-lg transition-colors disabled:opacity-50 ${
-                feed.isActive
+              className={`p-1.5 rounded-lg transition-colors disabled:opacity-50 ${feed.isActive
                   ? 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20'
                   : 'text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
-              }`}
+                }`}
               title={feed.isActive ? 'Deactivate feed' : 'Activate feed'}
             >
               {feed.isActive ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
