@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useAffiliateAnalytics, useAffiliatePartners, useInfiniteAffiliateConversions, useEnqueueConversionAudits, useAffiliateFeedJobCounts } from '@/services/hooks/useAffiliates'
+import { useAffiliateAnalytics, useAffiliatePartners, useInfiniteAffiliateConversions, useEnqueueConversionAudits, useAffiliateFeedJobCounts, usePartnerFeeds } from '@/services/hooks/useAffiliates'
 import dynamic from 'next/dynamic'
 import { TrendingUp, Users, MousePointerClick, Trophy, DollarSign, CheckCircle, BarChart2, Briefcase, HelpCircle, Download, ShieldCheck } from 'lucide-react'
 import DatePicker from '@/components/form/date-picker'
@@ -20,6 +20,7 @@ type AuditResultFilter = (typeof AUDIT_FILTERS)[number]['id']
 
 type AnalyticsFilterPatch = {
   affiliate?: string
+  feed?: string
   start?: string
   end?: string
   dedupe?: boolean
@@ -235,6 +236,7 @@ export default function AnalyticsTab() {
     isValidViewMode(viewFromUrl) ? viewFromUrl : 'selling'
   )
   const selectedPartnerId = searchParams.get('affiliate') ?? ''
+  const selectedFeedId = searchParams.get('feed') ?? ''
   const startFromUrl = searchParams.get('start')
   const endFromUrl = searchParams.get('end')
   const dateRange = {
@@ -250,8 +252,12 @@ export default function AnalyticsTab() {
   const enqueueAudits = useEnqueueConversionAudits()
 
   const { data: partnersData } = useAffiliatePartners({ limit: 100 })
+  // Load feeds for the selected partner (buying view only, so admin can filter by feed)
+  const { data: partnerFeeds } = usePartnerFeeds(isBuyingView && selectedPartnerId ? selectedPartnerId : '')
+
   const analyticsFilters = {
     affiliateId: selectedPartnerId || undefined,
+    feedId: isBuyingView && selectedFeedId ? selectedFeedId : undefined,
     startDate: dateRange.startDate,
     endDate: dateRange.endDate,
     source: viewMode === 'buying' ? ('partner-feed' as const) : undefined,
@@ -267,7 +273,7 @@ export default function AnalyticsTab() {
   const { data: analytics, isLoading } = useAffiliateAnalytics(analyticsFilters)
   const { data: feedJobCounts, isLoading: feedJobCountsLoading } = useAffiliateFeedJobCounts(
     selectedPartnerId || undefined,
-    { enabled: isBuyingView }
+    { enabled: isBuyingView, feedId: isBuyingView && selectedFeedId ? selectedFeedId : undefined }
   )
   const {
     data: conversionPages,
@@ -321,6 +327,12 @@ export default function AnalyticsTab() {
       if (patch.affiliate !== undefined) {
         if (patch.affiliate) params.set('affiliate', patch.affiliate)
         else params.delete('affiliate')
+        // Reset feed selection when partner changes
+        params.delete('feed')
+      }
+      if (patch.feed !== undefined) {
+        if (patch.feed) params.set('feed', patch.feed)
+        else params.delete('feed')
       }
       if (patch.start !== undefined) params.set('start', patch.start)
       if (patch.end !== undefined) params.set('end', patch.end)
@@ -366,6 +378,7 @@ export default function AnalyticsTab() {
     const params = new URLSearchParams(searchParams.toString())
     params.set('tab', 'analytics')
     params.delete('affiliate')
+    params.delete('feed')
     params.delete('audit')
     if (mode === 'buying') {
       params.set('view', 'buying')
@@ -385,6 +398,7 @@ export default function AnalyticsTab() {
     }
     await enqueueAudits.mutateAsync({
       affiliateId: selectedPartnerId || undefined,
+      feedId: isBuyingView && selectedFeedId ? selectedFeedId : undefined,
       startDate: dateRange.startDate,
       endDate: dateRange.endDate,
       source: 'partner-feed',
@@ -531,6 +545,11 @@ export default function AnalyticsTab() {
   const selectedPartnerName =
     filteredPartners.find((partner) => partner.id === selectedPartnerId)?.name || 'All Partners'
 
+  const selectedFeedName =
+    isBuyingView && selectedFeedId
+      ? (partnerFeeds?.find((f) => f.id === selectedFeedId)?.name ?? '')
+      : ''
+
   const uniqueJobsInFeeds =
     feedJobCounts?.partners.reduce((sum, partner) => sum + partner.uniqueJobCount, 0) ?? 0
 
@@ -634,6 +653,27 @@ export default function AnalyticsTab() {
             ))}
           </select>
         </div>
+
+        {/* Feed Filter — only shown in buying view when a partner is selected and has feeds */}
+        {isBuyingView && selectedPartnerId && partnerFeeds && partnerFeeds.length > 0 && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Feed / Campaign
+            </label>
+            <select
+              value={selectedFeedId}
+              onChange={(e) => updateAnalyticsParams({ feed: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-800 dark:text-white"
+            >
+              <option value="">All Feeds</option>
+              {partnerFeeds.map((feed) => (
+                <option key={feed.id} value={feed.id}>
+                  {feed.name}{!feed.isActive ? ' (inactive)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Start Date */}
         <div>
@@ -760,7 +800,8 @@ export default function AnalyticsTab() {
                     {feedJobCountsLoading ? '—' : uniqueJobsInFeeds.toLocaleString()}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    Live matching jobs{selectedPartnerId ? ' for this partner' : ' across all partners'}
+                    Live matching jobs
+                    {selectedFeedName ? ` — ${selectedFeedName}` : selectedPartnerId ? ' for this partner' : ' across all partners'}
                   </p>
                 </div>
                 <Briefcase className="w-12 h-12 text-gray-400 dark:text-gray-500" />
@@ -808,11 +849,12 @@ export default function AnalyticsTab() {
               <div className="flex items-center gap-2">
                 <Briefcase className="w-5 h-5 text-primary" />
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Jobs in XML Feed
+                  Jobs in XML Feed{selectedFeedName ? ` — ${selectedFeedName}` : ''}
                 </h3>
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 Live matching jobs per job target. Rule counts can overlap; unique jobs is the actual XML feed size.
+                {selectedFeedId && ' Showing one feed only.'}
               </p>
             </div>
             <div className="overflow-x-auto">

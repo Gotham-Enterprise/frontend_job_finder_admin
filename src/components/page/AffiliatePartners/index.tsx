@@ -9,10 +9,10 @@ import AnalyticsTab from './components/AnalyticsTab'
 import CoRegistrationTab from './components/CoRegistrationTab'
 import SurveyJobsTab from './components/SurveyJobsTab'
 import InsuranceTab from './components/InsuranceTab'
-import FeedRulesTab from './components/FeedRulesTab'
+import FeedsTab from './components/FeedsTab'
 import LandingTab from './components/LandingTab'
 
-type TabType = 'partners' | 'batches' | 'analytics' | 'landing' | 'coreg' | 'survey' | 'insurance' | 'feed-rules'
+type TabType = 'partners' | 'batches' | 'analytics' | 'landing' | 'coreg' | 'survey' | 'insurance' | 'feeds'
 
 export default function AffiliatePartners() {
   const router = useRouter()
@@ -54,8 +54,8 @@ export default function AffiliatePartners() {
       icon: Handshake,
     },
     {
-      id: 'feed-rules' as TabType,
-      label: 'Feed Rules',
+      id: 'feeds' as TabType,
+      label: 'Feeds',
       icon: ListChecks,
     },
     {
@@ -84,8 +84,8 @@ export default function AffiliatePartners() {
     switch (activeTab) {
       case 'partners':
         return <PartnersTab />
-      case 'feed-rules':
-        return <FeedRulesTab />
+      case 'feeds':
+        return <FeedsTab />
       case 'batches':
         return <BatchesTab />
       case 'analytics':
