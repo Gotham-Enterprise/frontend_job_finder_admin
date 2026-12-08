@@ -398,6 +398,7 @@ export default function AnalyticsTab() {
     }
     await enqueueAudits.mutateAsync({
       affiliateId: selectedPartnerId || undefined,
+      feedId: isBuyingView && selectedFeedId ? selectedFeedId : undefined,
       startDate: dateRange.startDate,
       endDate: dateRange.endDate,
       source: 'partner-feed',

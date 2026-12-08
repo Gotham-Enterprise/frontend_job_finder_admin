@@ -326,6 +326,7 @@ export interface EnqueueConversionAuditsPayload {
   conversionId?: string;
   force?: boolean;
   affiliateId?: string;
+  feedId?: string;
   startDate?: string;
   endDate?: string;
   source?: "manual" | "auto-redirect" | "partner-feed";
