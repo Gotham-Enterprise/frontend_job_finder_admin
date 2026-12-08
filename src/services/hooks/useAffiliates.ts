@@ -56,6 +56,16 @@ import {
   deleteAffiliateLinkType,
   reorderAffiliateLinkTypes,
   AffiliateLinkType,
+  // Multi-feed per partner
+  getPartnerFeeds,
+  createPartnerFeed,
+  updatePartnerFeed,
+  deletePartnerFeed,
+  rebuildFeed,
+  getFeedRules,
+  createFeedRule,
+  CreateFeedData,
+  UpdateFeedData,
 } from "../api/affiliates";
 import { showToast } from "../utils/toast";
 
@@ -77,6 +87,8 @@ export const affiliateQueryKeys = {
   conversions: (filters: any) => [...affiliateQueryKeys.all, "conversions", filters] as const,
   conversionAudit: (id: string) => [...affiliateQueryKeys.all, "conversion-audit", id] as const,
   feedRules: (partnerId: string) => [...affiliateQueryKeys.all, "feed-rules", partnerId] as const,
+  feeds: (partnerId: string) => [...affiliateQueryKeys.all, "feeds", partnerId] as const,
+  feedRulesByFeed: (feedId: string) => [...affiliateQueryKeys.all, "feed-rules-by-feed", feedId] as const,
   coReg: (partner: string, filters: any) => [...affiliateQueryKeys.all, "coreg", partner, filters] as const,
   reportRecipients: (partnerId: string) => [...affiliateQueryKeys.all, "report-recipients", partnerId] as const,
   portalUsers: (partnerId: string) => [...affiliateQueryKeys.all, "portal-users", partnerId] as const,
@@ -424,6 +436,7 @@ export const useCancelAffiliateBatch = () => {
 // Analytics Hooks
 export const useAffiliateAnalytics = (params?: {
   affiliateId?: string;
+  feedId?: string;
   startDate?: string;
   endDate?: string;
   source?: "manual" | "auto-redirect" | "partner-feed";
@@ -460,11 +473,11 @@ export const useLandingClicks = (params?: LandingClicksParams) => {
 
 export const useAffiliateFeedJobCounts = (
   affiliateId?: string,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean; feedId?: string }
 ) => {
   return useQuery({
-    queryKey: affiliateQueryKeys.feedJobCounts(affiliateId),
-    queryFn: () => getAffiliateFeedJobCounts({ affiliateId }),
+    queryKey: [...affiliateQueryKeys.feedJobCounts(affiliateId), options?.feedId || "all"],
+    queryFn: () => getAffiliateFeedJobCounts({ affiliateId, feedId: options?.feedId }),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 10,
@@ -475,6 +488,7 @@ const CONVERSIONS_PAGE_SIZE = 50;
 
 export const useInfiniteAffiliateConversions = (params?: {
   affiliateId?: string
+  feedId?: string
   startDate?: string
   endDate?: string
   source?: "manual" | "auto-redirect" | "partner-feed"
@@ -486,6 +500,7 @@ export const useInfiniteAffiliateConversions = (params?: {
 }) => {
   const {
     affiliateId,
+    feedId,
     startDate,
     endDate,
     source,
@@ -499,6 +514,7 @@ export const useInfiniteAffiliateConversions = (params?: {
   return useInfiniteQuery({
     queryKey: affiliateQueryKeys.conversions({
       affiliateId,
+      feedId,
       startDate,
       endDate,
       source,
@@ -511,6 +527,7 @@ export const useInfiniteAffiliateConversions = (params?: {
     queryFn: ({ pageParam }) =>
       getAffiliateConversions({
         affiliateId,
+        feedId,
         startDate,
         endDate,
         source,
@@ -678,6 +695,162 @@ export const useDeleteFeedRule = () => {
     onError: (error: any) => {
       const errorMessage = error.response?.data?.message || error.message || "Failed to delete feed rule";
       showToast.error("Deletion Failed", errorMessage);
+    },
+  });
+};
+
+// =========================================================
+// Multi-Feed Per Partner Hooks
+// =========================================================
+
+export const usePartnerFeeds = (partnerId: string) => {
+  return useQuery({
+    queryKey: affiliateQueryKeys.feeds(partnerId),
+    queryFn: () => getPartnerFeeds(partnerId),
+    enabled: !!partnerId,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+export const useCreateFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ partnerId, data }: { partnerId: string; data: CreateFeedData }) =>
+      createPartnerFeed(partnerId, data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.partners() });
+      showToast.success("Feed Created!", "Outbound feed has been created.");
+    },
+    onError: (error: any) => {
+      showToast.error("Creation Failed", error.response?.data?.message || error.message || "Failed to create feed");
+    },
+  });
+};
+
+export const useUpdateFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ feedId, data }: { feedId: string; partnerId: string; data: UpdateFeedData }) =>
+      updatePartnerFeed(feedId, data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.partners() });
+    },
+    onError: (error: any) => {
+      showToast.error("Update Failed", error.response?.data?.message || error.message || "Failed to update feed");
+    },
+  });
+};
+
+export const useDeleteFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ feedId }: { feedId: string; partnerId: string }) =>
+      deletePartnerFeed(feedId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.partners() });
+      showToast.success("Feed Deleted!", "Outbound feed has been deleted.");
+    },
+    onError: (error: any) => {
+      showToast.error("Deletion Failed", error.response?.data?.message || error.message || "Failed to delete feed");
+    },
+  });
+};
+
+export const useRebuildFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ feedId }: { feedId: string; partnerId: string }) =>
+      rebuildFeed(feedId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      showToast.success("Feed Rebuilt!", "Outbound feed has been rebuilt successfully.");
+    },
+    onError: (error: any) => {
+      showToast.error("Rebuild Failed", error.response?.data?.message || error.message || "Failed to rebuild feed");
+    },
+  });
+};
+
+export const useFeedRules = (feedId: string) => {
+  return useQuery({
+    queryKey: affiliateQueryKeys.feedRulesByFeed(feedId),
+    queryFn: () => getFeedRules(feedId),
+    enabled: !!feedId,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+export const useCreateFeedRuleForFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ feedId, data }: { feedId: string; partnerId: string; data: CreateFeedRuleData }) =>
+      createFeedRule(feedId, data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feedRulesByFeed(variables.feedId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: [...affiliateQueryKeys.all, "feed-job-counts"] });
+      showToast.success("Rule Created!", "Feed rule has been created successfully.");
+    },
+    onError: (error: any) => {
+      showToast.error("Creation Failed", error.response?.data?.message || error.message || "Failed to create feed rule");
+    },
+  });
+};
+
+export const useCloneFeedRuleForFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ruleId }: { ruleId: string; feedId: string; partnerId: string }) =>
+      clonePartnerFeedRule(ruleId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feedRulesByFeed(variables.feedId) });
+      queryClient.invalidateQueries({ queryKey: [...affiliateQueryKeys.all, "feed-job-counts"] });
+      showToast.success("Rule Cloned", "Feed rule has been cloned as inactive.");
+    },
+    onError: (error: any) => {
+      showToast.error("Clone Failed", error.response?.data?.message || error.message || "Failed to clone rule");
+    },
+  });
+};
+
+export const useUpdateFeedRuleForFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      ruleId,
+      data,
+    }: {
+      ruleId: string;
+      feedId: string;
+      partnerId: string;
+      data: UpdateFeedRuleData;
+    }) => updatePartnerFeedRule(ruleId, data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feedRulesByFeed(variables.feedId) });
+      queryClient.invalidateQueries({ queryKey: [...affiliateQueryKeys.all, "feed-job-counts"] });
+      showToast.success("Rule Updated!", "Feed rule has been updated successfully.");
+    },
+    onError: (error: any) => {
+      showToast.error("Update Failed", error.response?.data?.message || error.message || "Failed to update rule");
+    },
+  });
+};
+
+export const useDeleteFeedRuleForFeed = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ruleId }: { ruleId: string; feedId: string; partnerId: string }) =>
+      deletePartnerFeedRule(ruleId),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feedRulesByFeed(variables.feedId) });
+      queryClient.invalidateQueries({ queryKey: [...affiliateQueryKeys.all, "feed-job-counts"] });
+      showToast.success("Rule Deleted!", "Feed rule has been deleted successfully.");
+    },
+    onError: (error: any) => {
+      showToast.error("Deletion Failed", error.response?.data?.message || error.message || "Failed to delete rule");
     },
   });
 };
