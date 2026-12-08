@@ -239,6 +239,16 @@ export interface CreateFeedData {
   timezone?: string;
   useFlatXml?: boolean;
   isActive?: boolean;
+  copyRulesFromFeedId?: string;
+}
+
+export interface AffiliateOutboundFeedTemplateOption {
+  id: string;
+  name: string;
+  isActive: boolean;
+  affiliatePartnerId: string;
+  partnerName: string;
+  _count: { feedRules: number };
 }
 
 export interface UpdateFeedData {
@@ -958,6 +968,13 @@ export const clonePartnerFeedRule = async (
 export const getPartnerFeeds = async (partnerId: string): Promise<AffiliateOutboundFeed[]> => {
   const response = await apiGet<{ success: boolean; data: AffiliateOutboundFeed[] }>(
     `/api/admin/affiliates/partners/${partnerId}/feeds`
+  );
+  return response.data;
+};
+
+export const getAllPartnerFeeds = async (): Promise<AffiliateOutboundFeedTemplateOption[]> => {
+  const response = await apiGet<{ success: boolean; data: AffiliateOutboundFeedTemplateOption[] }>(
+    `/api/admin/affiliates/feeds`
   );
   return response.data;
 };
