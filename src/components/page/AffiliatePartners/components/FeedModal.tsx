@@ -1,9 +1,11 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { X } from 'lucide-react'
 import type { AffiliateOutboundFeed, CreateFeedData } from '@/services/api/affiliates'
+import { useAllPartnerFeeds } from '@/services/hooks/useAffiliates'
+import Select from '@/components/form/Select'
 
 interface FeedModalProps {
   isOpen: boolean
@@ -15,6 +17,17 @@ interface FeedModalProps {
 
 type FeedFormData = CreateFeedData
 
+function formatTemplateFeedLabel(feed: {
+  name: string
+  isActive: boolean
+  _count: { feedRules: number }
+}) {
+  const count = feed._count.feedRules
+  const rules = `${count} rule${count !== 1 ? 's' : ''}`
+  const inactive = feed.isActive ? '' : ' (inactive)'
+  return `${feed.name}${inactive} (${rules})`
+}
+
 export default function FeedModal({
   isOpen,
   onClose,
@@ -22,12 +35,19 @@ export default function FeedModal({
   onSubmit,
   isSubmitting,
 }: FeedModalProps) {
+  const isCreate = !feed
+  const { data: templateFeeds, isLoading: loadingTemplates } = useAllPartnerFeeds(isOpen && isCreate)
+
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<FeedFormData>()
+
+  const copyRulesFromFeedId = watch('copyRulesFromFeedId') || ''
 
   useEffect(() => {
     if (feed) {
@@ -45,9 +65,48 @@ export default function FeedModal({
         timezone: 'UTC',
         useFlatXml: true,
         isActive: true,
+        copyRulesFromFeedId: '',
       })
     }
   }, [feed, reset])
+
+  const templateGroups = useMemo(() => {
+    const noneGroup = {
+      label: 'No template',
+      options: [{ value: '', label: 'None — start with empty rules' }],
+    }
+    const feeds = templateFeeds ?? []
+    if (!feeds.length) return [noneGroup]
+
+    const byPartner = new Map<string, { label: string; options: { value: string; label: string }[] }>()
+    for (const template of feeds) {
+      let group = byPartner.get(template.affiliatePartnerId)
+      if (!group) {
+        group = { label: template.partnerName, options: [] }
+        byPartner.set(template.affiliatePartnerId, group)
+      }
+      group.options.push({
+        value: template.id,
+        label: formatTemplateFeedLabel(template),
+      })
+    }
+    return [noneGroup, ...byPartner.values()]
+  }, [templateFeeds])
+
+  const handleFormSubmit = (data: FeedFormData) => {
+    const payload: CreateFeedData = {
+      name: data.name,
+      cronExpression: data.cronExpression,
+      timezone: data.timezone,
+      useFlatXml: data.useFlatXml,
+    }
+    if (feed) {
+      payload.isActive = data.isActive
+    } else if (data.copyRulesFromFeedId) {
+      payload.copyRulesFromFeedId = data.copyRulesFromFeedId
+    }
+    onSubmit(payload)
+  }
 
   if (!isOpen) return null
 
@@ -68,7 +127,7 @@ export default function FeedModal({
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 space-y-5">
           {/* Feed Name */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -113,6 +172,26 @@ export default function FeedModal({
               {...register('timezone')}
             />
           </div>
+
+          {isCreate && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Copy rules from
+              </label>
+              <Select
+                searchable
+                searchPlaceholder="Search partners or feeds…"
+                placeholder={loadingTemplates ? 'Loading feeds…' : 'None — start with empty rules'}
+                value={copyRulesFromFeedId}
+                groups={templateGroups}
+                disabled={loadingTemplates}
+                onChange={(val) => setValue('copyRulesFromFeedId', val)}
+              />
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Optional. Copies this feed’s rules onto the new feed. Schedule and XML format stay as set above.
+              </p>
+            </div>
+          )}
 
           {/* Toggles */}
           <div className="flex flex-col gap-3">

@@ -58,6 +58,7 @@ import {
   AffiliateLinkType,
   // Multi-feed per partner
   getPartnerFeeds,
+  getAllPartnerFeeds,
   createPartnerFeed,
   updatePartnerFeed,
   deletePartnerFeed,
@@ -88,6 +89,7 @@ export const affiliateQueryKeys = {
   conversionAudit: (id: string) => [...affiliateQueryKeys.all, "conversion-audit", id] as const,
   feedRules: (partnerId: string) => [...affiliateQueryKeys.all, "feed-rules", partnerId] as const,
   feeds: (partnerId: string) => [...affiliateQueryKeys.all, "feeds", partnerId] as const,
+  allFeeds: () => [...affiliateQueryKeys.all, "all-feeds"] as const,
   feedRulesByFeed: (feedId: string) => [...affiliateQueryKeys.all, "feed-rules-by-feed", feedId] as const,
   coReg: (partner: string, filters: any) => [...affiliateQueryKeys.all, "coreg", partner, filters] as const,
   reportRecipients: (partnerId: string) => [...affiliateQueryKeys.all, "report-recipients", partnerId] as const,
@@ -712,6 +714,15 @@ export const usePartnerFeeds = (partnerId: string) => {
   });
 };
 
+export const useAllPartnerFeeds = (enabled = true) => {
+  return useQuery({
+    queryKey: affiliateQueryKeys.allFeeds(),
+    queryFn: () => getAllPartnerFeeds(),
+    enabled,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
 export const useCreateFeed = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -719,6 +730,7 @@ export const useCreateFeed = () => {
       createPartnerFeed(partnerId, data),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.allFeeds() });
       queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.partners() });
       showToast.success("Feed Created!", "Outbound feed has been created.");
     },
@@ -735,6 +747,7 @@ export const useUpdateFeed = () => {
       updatePartnerFeed(feedId, data),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.allFeeds() });
       queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.partners() });
     },
     onError: (error: any) => {
@@ -750,6 +763,7 @@ export const useDeleteFeed = () => {
       deletePartnerFeed(feedId),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.feeds(variables.partnerId) });
+      queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.allFeeds() });
       queryClient.invalidateQueries({ queryKey: affiliateQueryKeys.partners() });
       showToast.success("Feed Deleted!", "Outbound feed has been deleted.");
     },
