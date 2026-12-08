@@ -211,6 +211,44 @@ export interface AffiliateAnalytics {
   totalPayout: number;
 }
 
+// ===== Outbound Feed Types =====
+export interface AffiliateOutboundFeed {
+  id: string;
+  affiliatePartnerId: string;
+  name: string;
+  isActive: boolean;
+  slug?: string | null;
+  filename?: string | null;
+  feedUrl?: string | null; // download URL: {API_URL}/feeds/{slug}/{filename}
+  cronExpression?: string | null;
+  timezone?: string | null;
+  useFlatXml: boolean;
+  s3Key?: string | null;
+  lastBuiltAt?: string | null;
+  lastBuildStatus?: "success" | "failed" | "in_progress" | null;
+  lastBuildError?: string | null;
+  jobCount?: number | null;
+  createdAt: string;
+  updatedAt: string;
+  _count?: { feedRules: number };
+}
+
+export interface CreateFeedData {
+  name: string;
+  cronExpression?: string;
+  timezone?: string;
+  useFlatXml?: boolean;
+  isActive?: boolean;
+}
+
+export interface UpdateFeedData {
+  name?: string;
+  isActive?: boolean;
+  cronExpression?: string | null;
+  timezone?: string | null;
+  useFlatXml?: boolean;
+}
+
 export interface AffiliateFeedJobTargetCount {
   ruleId: string;
   ruleGroupLabel: string | null;
@@ -225,6 +263,8 @@ export interface AffiliateFeedJobTargetCount {
 }
 
 export interface AffiliateFeedJobPartnerCount {
+  feedId?: string;
+  feedName?: string;
   partnerId: string;
   partnerName: string;
   uniqueJobCount: number;
@@ -286,6 +326,7 @@ export interface EnqueueConversionAuditsPayload {
   conversionId?: string;
   force?: boolean;
   affiliateId?: string;
+  feedId?: string;
   startDate?: string;
   endDate?: string;
   source?: "manual" | "auto-redirect" | "partner-feed";
@@ -666,6 +707,7 @@ export const getAffiliateSyncStatus = async (): Promise<any[]> => {
 // Analytics APIs
 export const getAffiliateAnalytics = async (params?: {
   affiliateId?: string;
+  feedId?: string;
   startDate?: string;
   endDate?: string;
   source?: "manual" | "auto-redirect" | "partner-feed";
@@ -676,6 +718,7 @@ export const getAffiliateAnalytics = async (params?: {
 }): Promise<AffiliateAnalytics> => {
   const queryParams = new URLSearchParams();
   if (params?.affiliateId) queryParams.append("affiliateId", params.affiliateId);
+  if (params?.feedId) queryParams.append("feedId", params.feedId);
   if (params?.startDate) queryParams.append("startDate", params.startDate);
   if (params?.endDate) queryParams.append("endDate", params.endDate);
   if (params?.source) queryParams.append("source", params.source);
@@ -776,9 +819,11 @@ export const getLandingClicks = async (
 
 export const getAffiliateFeedJobCounts = async (params?: {
   affiliateId?: string;
+  feedId?: string;
 }): Promise<AffiliateFeedJobCounts> => {
   const queryParams = new URLSearchParams();
   if (params?.affiliateId) queryParams.append("affiliateId", params.affiliateId);
+  if (params?.feedId) queryParams.append("feedId", params.feedId);
   const queryString = queryParams.toString();
   const response = await apiGet<{ success: boolean; data: AffiliateFeedJobCounts }>(
     `/api/admin/affiliates/analytics/feed-job-counts${queryString ? `?${queryString}` : ""}`
@@ -788,6 +833,7 @@ export const getAffiliateFeedJobCounts = async (params?: {
 
 export type AffiliateConversionsParams = {
   affiliateId?: string;
+  feedId?: string;
   startDate?: string;
   endDate?: string;
   source?: "manual" | "auto-redirect" | "partner-feed";
@@ -805,6 +851,7 @@ export const getAffiliateConversions = async (
 ): Promise<AffiliateConversionsResponse> => {
   const queryParams = new URLSearchParams();
   if (params?.affiliateId) queryParams.append("affiliateId", params.affiliateId);
+  if (params?.feedId) queryParams.append("feedId", params.feedId);
   if (params?.startDate) queryParams.append("startDate", params.startDate);
   if (params?.endDate) queryParams.append("endDate", params.endDate);
   if (params?.source) queryParams.append("source", params.source);
@@ -902,6 +949,69 @@ export const clonePartnerFeedRule = async (
   const response = await apiPost<{ success: boolean; data: AffiliatePartnerFeedRule }>(
     `/api/admin/affiliates/feed-rules/${ruleId}/clone`,
     {}
+  );
+  return response.data;
+};
+
+// ===== Outbound Feed APIs (multi-feed per partner) =====
+
+export const getPartnerFeeds = async (partnerId: string): Promise<AffiliateOutboundFeed[]> => {
+  const response = await apiGet<{ success: boolean; data: AffiliateOutboundFeed[] }>(
+    `/api/admin/affiliates/partners/${partnerId}/feeds`
+  );
+  return response.data;
+};
+
+export const createPartnerFeed = async (
+  partnerId: string,
+  data: CreateFeedData
+): Promise<AffiliateOutboundFeed> => {
+  const response = await apiPost<{ success: boolean; data: AffiliateOutboundFeed }>(
+    `/api/admin/affiliates/partners/${partnerId}/feeds`,
+    data
+  );
+  return response.data;
+};
+
+export const updatePartnerFeed = async (
+  feedId: string,
+  data: UpdateFeedData
+): Promise<AffiliateOutboundFeed> => {
+  const response = await apiPut<{ success: boolean; data: AffiliateOutboundFeed }>(
+    `/api/admin/affiliates/feeds/${feedId}`,
+    data
+  );
+  return response.data;
+};
+
+export const deletePartnerFeed = async (feedId: string): Promise<void> => {
+  return apiDelete(`/api/admin/affiliates/feeds/${feedId}`);
+};
+
+export const rebuildFeed = async (
+  feedId: string
+): Promise<{ feedId: string; jobCount: number; s3Key: string; lastBuiltAt: string }> => {
+  const response = await apiPost<{
+    success: boolean;
+    data: { feedId: string; jobCount: number; s3Key: string; lastBuiltAt: string };
+  }>(`/api/admin/affiliates/feeds/${feedId}/rebuild`, {});
+  return response.data;
+};
+
+export const getFeedRules = async (feedId: string): Promise<AffiliatePartnerFeedRule[]> => {
+  const response = await apiGet<{ success: boolean; data: AffiliatePartnerFeedRule[] }>(
+    `/api/admin/affiliates/feeds/${feedId}/rules`
+  );
+  return response.data;
+};
+
+export const createFeedRule = async (
+  feedId: string,
+  data: CreateFeedRuleData
+): Promise<AffiliatePartnerFeedRule> => {
+  const response = await apiPost<{ success: boolean; data: AffiliatePartnerFeedRule }>(
+    `/api/admin/affiliates/feeds/${feedId}/rules`,
+    data
   );
   return response.data;
 };
