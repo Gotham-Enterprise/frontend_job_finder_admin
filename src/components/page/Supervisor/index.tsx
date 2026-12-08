@@ -4,7 +4,7 @@ import { BoltIcon } from "@/icons";
 import ErrorState from "../../common/ErrorState";
 import { SUPERVISOR_LIST_CONFIG, useSupervisorLogic } from "@/services/hooks/useSupervisorLogic";
 import { usePreservedNavigation } from "@/hooks/usePreservedNavigation";
-import { SupervisorsProps } from "@/services/types/SupervisorTypes";
+import { SUPERVISOR_LIST_LABELS, SupervisorsProps } from "@/services/types/SupervisorTypes";
 import {
   SupervisorHeader,
   SupervisorFilters,
@@ -27,6 +27,7 @@ const Supervisors: React.FC<SupervisorsProps> = ({ className = "", mode = "super
   });
 
   const {
+    basePath,
     filters,
     searchInput,
     setSearchInput,
@@ -96,7 +97,7 @@ const Supervisors: React.FC<SupervisorsProps> = ({ className = "", mode = "super
     return (
       <ErrorState
         className={className}
-        message={`Error loading ${mode === "medicalDirectors" ? "medical directors" : "supervisors"}: ${error.message}`}
+        message={`Error loading ${SUPERVISOR_LIST_LABELS[mode].pluralLower}: ${error.message}`}
         onRetry={() => refetch()}
         retryIcon={<BoltIcon />}
       />
@@ -126,7 +127,7 @@ const Supervisors: React.FC<SupervisorsProps> = ({ className = "", mode = "super
               onFilterChange={filterChange}
               statusOptions={statusOptions}
               // Every row on the Medical Directors page has the same type.
-              typeOptions={mode === "medicalDirectors" ? [] : typeOptions}
+              typeOptions={mode === "supervisors" ? typeOptions : []}
               subscriptionOptions={subscriptionOptions}
               hasActiveFilters={hasActiveFilters}
               clearIndividualFilter={clearIndividualFilter}

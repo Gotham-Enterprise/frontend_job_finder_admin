@@ -5,9 +5,12 @@ import { authUtils } from "@/services/utils/authUtils";
 export interface PendingSupervisorCounts {
   supervisors: number;
   medicalDirectors: number;
+  preceptors: number;
 }
 
-const pendingCount = async (group: "supervisors" | "medicalDirectors") => {
+const EMPTY: PendingSupervisorCounts = { supervisors: 0, medicalDirectors: 0, preceptors: 0 };
+
+const pendingCount = async (group: "supervisors" | "medicalDirectors" | "preceptors") => {
   const response = await supervisorApi.getSupervisors({
     page: 1,
     limit: 1,
@@ -17,7 +20,7 @@ const pendingCount = async (group: "supervisors" | "medicalDirectors") => {
   return response?.metaData?.totalCount ?? 0;
 };
 
-/** Pending verifications, counted separately for the Supervisors and Medical Directors pages. */
+/** Pending verifications, counted separately for the Supervisors, Medical Directors and Preceptors pages. */
 export const usePendingSupervisorCount = () => {
   const isAuthenticated = typeof window !== "undefined" ? authUtils.isAuthenticated() : false;
 
@@ -25,18 +28,19 @@ export const usePendingSupervisorCount = () => {
     queryKey: ["pending-supervisor-count"],
     queryFn: async () => {
       try {
-        const [supervisors, medicalDirectors] = await Promise.all([
+        const [supervisors, medicalDirectors, preceptors] = await Promise.all([
           pendingCount("supervisors"),
           pendingCount("medicalDirectors"),
+          pendingCount("preceptors"),
         ]);
-        return { supervisors, medicalDirectors };
+        return { supervisors, medicalDirectors, preceptors };
       } catch (error) {
         console.error("[PendingSupervisorCount] Error fetching count:", error);
-        return { supervisors: 0, medicalDirectors: 0 };
+        return EMPTY;
       }
     },
     enabled: isAuthenticated,
-    placeholderData: { supervisors: 0, medicalDirectors: 0 },
+    placeholderData: EMPTY,
     refetchInterval: 60000,
     refetchOnWindowFocus: true,
     staleTime: 30000,

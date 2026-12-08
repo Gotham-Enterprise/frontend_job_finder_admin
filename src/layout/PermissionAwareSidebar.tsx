@@ -39,7 +39,7 @@ type NavItem = {
     new?: boolean;
     requiredAction?: "view" | "add" | "edit" | "delete";
     /** Drives a pending-count badge on this submenu item */
-    badgeType?: "supervisors" | "medicalDirectors";
+    badgeType?: "supervisors" | "medicalDirectors" | "preceptors";
   }[];
   permissionKey?:
     | "jobSeekers"
@@ -102,7 +102,9 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "Supervisors", path: "/admin/supervisors", badgeType: "supervisors" },
       { name: "Medical Directors", path: "/admin/medical-directors", badgeType: "medicalDirectors" },
+      { name: "Preceptors", path: "/admin/preceptors", badgeType: "preceptors" },
       { name: "Supervisees", path: "/admin/supervisees" },
+      { name: "Preceptees", path: "/admin/preceptees" },
       { name: "Reviews", path: "/admin/supervision-reviews" },
       // Hourly (weekly) and monthly (Medical Director) payments, as tabs
       { name: "Payments", path: "/admin/supervision-payments" },
@@ -283,10 +285,12 @@ const AppSidebar: React.FC = () => {
 
   let pendingSupervisorCount = 0;
   let pendingMedicalDirectorCount = 0;
+  let pendingPreceptorCount = 0;
   try {
     const supervisorContext = usePendingSupervisorContext();
     pendingSupervisorCount = supervisorContext.pendingSupervisorCount;
     pendingMedicalDirectorCount = supervisorContext.pendingMedicalDirectorCount;
+    pendingPreceptorCount = supervisorContext.pendingPreceptorCount;
   } catch (error) {
     console.debug("[Sidebar] PendingSupervisorContext not available");
   }
@@ -477,8 +481,15 @@ const AppSidebar: React.FC = () => {
                           ? pendingSupervisorCount
                           : subItem.badgeType === "medicalDirectors"
                             ? pendingMedicalDirectorCount
-                            : 0;
-                      const badgeNoun = subItem.badgeType === "medicalDirectors" ? "medical director" : "supervisor";
+                            : subItem.badgeType === "preceptors"
+                              ? pendingPreceptorCount
+                              : 0;
+                      const badgeNoun =
+                        subItem.badgeType === "medicalDirectors"
+                          ? "medical director"
+                          : subItem.badgeType === "preceptors"
+                            ? "preceptor"
+                            : "supervisor";
                       return (
                       <li key={subItem.name}>
                         <Link
@@ -573,7 +584,7 @@ const AppSidebar: React.FC = () => {
     });
 
     if (!submenuMatched) {
-      if (pendingSupervisorCount > 0) {
+      if (pendingSupervisorCount > 0 || pendingPreceptorCount > 0) {
         const supervisorMenuIndex = navItems.findIndex((item) => item.name === "Find A Supervisor");
         if (supervisorMenuIndex >= 0 && isItemAccessible(navItems[supervisorMenuIndex])) {
           setOpenSubmenu({ type: "main", index: supervisorMenuIndex });
@@ -582,7 +593,7 @@ const AppSidebar: React.FC = () => {
       }
       setOpenSubmenu(null);
     }
-  }, [pathname, isActive, permissions, pendingSupervisorCount]);
+  }, [pathname, isActive, permissions, pendingSupervisorCount, pendingPreceptorCount]);
 
   useEffect(() => {
     if (openSubmenu === null || showSidebarSkeleton) return;

@@ -19,7 +19,7 @@ import VisibilityBadge from "../../../ui/badge/VisibilityBadge";
 import SupervisorStatusBadge from "./SupervisorStatusBadge";
 import SupervisorRowActions from "./SupervisorRowActions";
 import SubscriptionCell from "./SubscriptionCell";
-import { SupervisorTableProps } from "@/services/types/SupervisorTypes";
+import { SUPERVISOR_LIST_LABELS, SupervisorTableProps } from "@/services/types/SupervisorTypes";
 
 /** "Jane Smith, Ph.D., NCC" — no comma when either part is missing. */
 function formatNameWithCredentials(
@@ -132,7 +132,7 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
     <>
       <BulkActionsBar
         selectedCount={selection.selectedIds.length}
-        itemNoun="supervisor"
+        itemNoun={SUPERVISOR_LIST_LABELS[mode].singular}
         actions={supervisionUserBulkActions(selection.selectedIdsWhere)}
         onClearSelection={selection.clear}
         onRefresh={() => onRefresh?.()}
@@ -154,7 +154,7 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
                 >
                   <div className="flex items-center justify-center gap-2">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-brand-500" />
-                    Loading supervisors...
+                    Loading {SUPERVISOR_LIST_LABELS[mode].pluralLower}...
                   </div>
                 </TableCell>
               </TableRow>
@@ -178,7 +178,7 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
                         d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
                       />
                     </svg>
-                    <span>No supervisors found</span>
+                    <span>No {SUPERVISOR_LIST_LABELS[mode].pluralLower} found</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -290,9 +290,27 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
                     <EmailVerifiedBadge verified={supervisor.emailVerified} />
                   </TableCell>
 
-                  {/* Visibility in Find a Supervisor app */}
+                  {/* Visibility in Find a Supervisor app: a profile is public only once the
+                      email is verified AND the admin approved it AND the user hasn't hidden it. */}
                   <TableCell className="px-4 py-3 whitespace-nowrap">
-                    <VisibilityBadge hidden={supervisor.hideProfile} />
+                    <VisibilityBadge
+                      hidden={
+                        supervisor.hideProfile ||
+                        !supervisor.emailVerified ||
+                        supervisor.verificationStatus !== "APPROVED"
+                      }
+                      reason={
+                        supervisor.hideProfile
+                          ? "Hidden by user"
+                          : !supervisor.emailVerified
+                            ? "Email not verified"
+                            : supervisor.verificationStatus === "REJECTED"
+                              ? "Verification rejected"
+                              : supervisor.verificationStatus !== "APPROVED"
+                                ? "Pending approval"
+                                : undefined
+                      }
+                    />
                   </TableCell>
 
                   {/* Subscription: paid/free, plan, current billing period */}

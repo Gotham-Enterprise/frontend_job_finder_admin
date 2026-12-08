@@ -4,10 +4,11 @@ import React, { createContext, useContext, ReactNode } from "react";
 import { usePendingSupervisorCount } from "@/hooks/usePendingSupervisorCount";
 
 interface PendingSupervisorContextType {
-  /** Supervisors + Medical Directors awaiting verification. */
+  /** Supervisors + Medical Directors + Preceptors awaiting verification. */
   pendingCount: number;
   pendingSupervisorCount: number;
   pendingMedicalDirectorCount: number;
+  pendingPreceptorCount: number;
   isLoading: boolean;
   refetch: () => void;
 }
@@ -31,11 +32,19 @@ export const PendingSupervisorProvider: React.FC<PendingSupervisorProviderProps>
 
   const pendingSupervisorCount = data?.supervisors ?? 0;
   const pendingMedicalDirectorCount = data?.medicalDirectors ?? 0;
-  const pendingCount = pendingSupervisorCount + pendingMedicalDirectorCount;
+  const pendingPreceptorCount = data?.preceptors ?? 0;
+  const pendingCount = pendingSupervisorCount + pendingMedicalDirectorCount + pendingPreceptorCount;
 
   return (
     <PendingSupervisorContext.Provider
-      value={{ pendingCount, pendingSupervisorCount, pendingMedicalDirectorCount, isLoading, refetch }}
+      value={{
+        pendingCount,
+        pendingSupervisorCount,
+        pendingMedicalDirectorCount,
+        pendingPreceptorCount,
+        isLoading,
+        refetch,
+      }}
     >
       {children}
     </PendingSupervisorContext.Provider>

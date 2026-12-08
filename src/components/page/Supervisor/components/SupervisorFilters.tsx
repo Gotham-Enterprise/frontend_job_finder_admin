@@ -15,6 +15,7 @@ const SUBSCRIPTION_DATE_RANGES: Array<{
 ];
 
 const SupervisorFilters: React.FC<SupervisorFiltersProps> = ({
+  showTypeFilter = true,
   filters,
   onFilterChange,
   statusOptions,
@@ -75,7 +76,7 @@ const SupervisorFilters: React.FC<SupervisorFiltersProps> = ({
         </div>
       )}
 
-      {filters.supervisorType && (
+      {showTypeFilter && filters.supervisorType && (
         <button
           type="button"
           onClick={() => clearIndividualFilter("supervisorType")}
