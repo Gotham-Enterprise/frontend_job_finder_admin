@@ -27,16 +27,23 @@ export const STATUS_DOTS: Record<InquiryStatus, string> = {
 export const CAMPAIGN_TYPE_LABELS: Record<InquiryCampaignType, string> = {
   text: "Text (SMS)",
   email: "Email",
-  "email-text": "Text + Email",
+  "email-text": "SMS + Email",
 };
 
 export const ORGANIZATION_LABELS: Record<string, string> = {
-  enterprise: "Enterprise Business",
+  enterprise: "Large Business (5,000 or more employees)",
   smb: "Small-Medium Size Business",
   agency: "Recruitment Advertising Agency",
   staffing: "Staffing Firm",
   partner: "Potential Partner",
   "existing-customer": "Existing Customer (asked from their account)",
+};
+
+export const PACKAGE_DURATION_LABELS: Record<string, string> = {
+  MONTHLY: "Monthly",
+  QUARTERLY: "Quarterly (3 months)",
+  SEMI_ANNUAL: "Semi-Annual (6 months)",
+  ANNUAL: "Annual (12 months)",
 };
 
 export const HEARD_ABOUT_LABELS: Record<string, string> = {

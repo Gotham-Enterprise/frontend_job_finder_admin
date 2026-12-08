@@ -24,6 +24,12 @@ export interface CampaignDeal {
     smsCredits: number;
     priceInCents: number;
     currency: string;
+    /** 1, 3, 6 or 12: paid upfront for the whole term, and renewed for the same length. */
+    termMonths: number;
+    couponCode: string | null;
+    couponPercent: number;
+    /** What each payment costs, after the term discount and any coupon. */
+    pricing: { months: number; label: string; termDiscountPercent: number; couponPercent: number; listCents: number; chargeCents: number; perMonthCents: number };
     notes: string | null;
     sentAt: string | null;
     complete: boolean;
@@ -59,6 +65,9 @@ export interface QuoteInput {
   smsCredits: number;
   priceInDollars: number;
   notes?: string;
+  termMonths: number;
+  /** A Campaigns coupon code, or empty for none. */
+  couponCode?: string;
 }
 
 const BASE = "/api/admin/campaign-deals";

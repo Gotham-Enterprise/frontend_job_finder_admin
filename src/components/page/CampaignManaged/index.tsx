@@ -41,7 +41,7 @@ export default function CampaignManaged() {
       <div className="border-b border-gray-200 p-6 dark:border-gray-800">
         <div className="flex items-center gap-3">
           <Sparkles className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Managed Campaigns</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Custom Package Campaigns</h1>
         </div>
         <p className="mt-2 text-gray-600 dark:text-gray-400">
           Campaigns employers asked Gotham to run. Prepare the audience and message, then send it to the employer for approval.
@@ -111,7 +111,7 @@ export default function CampaignManaged() {
               <table className="w-full">
                 <thead className="bg-gray-50 dark:bg-gray-900/50">
                   <tr>
-                    {["Campaign", "Employer", "Channels", "Audience", "Status", "Updated"].map((heading) => (
+                    {["Campaign", "Employer", "Channels", "Audience", "Results", "Status", "Date"].map((heading) => (
                       <th key={heading} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{heading}</th>
                     ))}
                   </tr>
@@ -135,10 +135,23 @@ export default function CampaignManaged() {
                       <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                         {row.matchedCount != null ? `${row.matchedCount.toLocaleString("en-US")} candidates` : <span className="text-gray-400">Not Set</span>}
                       </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                        {row.results ? (
+                          <>
+                            <div className="font-medium">{row.results.sent.toLocaleString("en-US")} sent · {row.results.delivered.toLocaleString("en-US")} delivered</div>
+                            <div className="text-xs text-gray-500">
+                              {row.channels.includes("EMAIL") ? `${row.results.opened.toLocaleString("en-US")} email opens · ` : ""}
+                              {row.results.clicked.toLocaleString("en-US")} clicks
+                            </div>
+                          </>
+                        ) : (
+                          <span className="text-gray-400">Not Sent Yet</span>
+                        )}
+                      </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLES[row.status]}`}>{STATUS_LABELS[row.status]}</span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">{formatDateTime(row.updatedAt)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-500">{formatDateTime(row.launchedAt ?? row.updatedAt)}</td>
                     </tr>
                   ))}
                 </tbody>

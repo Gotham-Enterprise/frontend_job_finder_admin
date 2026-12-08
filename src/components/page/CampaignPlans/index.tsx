@@ -5,7 +5,7 @@ import { Loader2, Plus } from "lucide-react";
 import type { CampaignPlan } from "@/services/api/campaignPlans";
 import { useCampaignPlans, useSaveCampaignPlan, useTogglePlan } from "@/services/hooks/useCampaignPlans";
 
-const kindOf = (emailCredits: number, smsCredits: number) => (smsCredits > 0 && emailCredits > 0 ? "Text + Email" : smsCredits > 0 ? "Text Only" : emailCredits > 0 ? "Email Only" : "No Credits");
+const kindOf = (emailCredits: number, smsCredits: number) => (smsCredits > 0 && emailCredits > 0 ? "SMS + Email" : smsCredits > 0 ? "SMS Only" : emailCredits > 0 ? "Email Only" : "No Credits");
 const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
 const input = "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white";
 const primary = "inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
@@ -90,7 +90,7 @@ function PlanRow({ plan }: { plan: CampaignPlan }) {
           <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${plan.isActive ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}>{plan.isActive ? "Live" : "Hidden"}</span>
         </p>
         <p className="m-0 mt-1 text-sm text-gray-600 dark:text-gray-400">
-          {money(plan.priceInCents)} per month · {plan.emailCredits.toLocaleString("en-US")} email + {plan.smsCredits.toLocaleString("en-US")} text credits · {plan.subscribers} subscriber{plan.subscribers === 1 ? "" : "s"}
+          {money(plan.priceInCents)} per month · {plan.emailCredits.toLocaleString("en-US")} email + {plan.smsCredits.toLocaleString("en-US")} SMS credits · {plan.subscribers} subscriber{plan.subscribers === 1 ? "" : "s"}
         </p>
       </div>
       <div className="flex gap-2">
@@ -114,7 +114,7 @@ export default function CampaignPlans() {
         <div>
           <h1 className="m-0 text-xl font-semibold text-gray-900 dark:text-white">Self-Serve Plans</h1>
           <p className="m-0 mt-1 max-w-2xl text-sm text-gray-600 dark:text-gray-400">
-            The monthly plans employers can buy by themselves. Each plan gives separate email and text credits every month. Hidden plans cannot be bought. Customers who already subscribed are never changed by an edit.
+            The monthly plans employers can buy by themselves. Each plan gives separate email and SMS credits every month. Hidden plans cannot be bought. Customers who already subscribed are never changed by an edit.
           </p>
         </div>
         {!creating && <button className={primary} onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New Plan</button>}

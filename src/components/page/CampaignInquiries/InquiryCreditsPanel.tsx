@@ -17,7 +17,7 @@ const secondary =
 
 const whole = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : value.trim() === "" ? 0 : NaN);
 const money = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
-const creditsText = (email: number, sms: number) => [email > 0 && `${email.toLocaleString("en-US")} email`, sms > 0 && `${sms.toLocaleString("en-US")} text`].filter(Boolean).join(" and ");
+const creditsText = (email: number, sms: number) => [email > 0 && `${email.toLocaleString("en-US")} email`, sms > 0 && `${sms.toLocaleString("en-US")} SMS`].filter(Boolean).join(" and ");
 
 // For a request from an existing customer: sell them one-off credits. The customer gets a one-time Stripe payment link and
 // the credits are added when they pay. (Or add them free, for goodwill.) A bigger monthly plan is the quote below.
@@ -39,7 +39,7 @@ export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInqu
   const creditsValid = Number.isInteger(email) && Number.isInteger(sms) && email + sms > 0 && email <= 1_000_000 && sms <= 1_000_000;
   const priceValid = price.trim() !== "" && Number.isFinite(dollars) && dollars >= 0.5 && dollars <= 100000;
   const busy = act.send.isPending || act.resend.isPending || act.cancel.isPending || act.simulate.isPending || grant.isPending;
-  const grantedFree = inquiry.status === "CONVERTED" && /Added \d+ email \+ \d+ text credits/.test(inquiry.internalNotes ?? "");
+  const grantedFree = inquiry.status === "CONVERTED" && /Added \d+ email \+ \d+ (?:text|SMS) credits/.test(inquiry.internalNotes ?? "");
   const pending = topup?.status === "PENDING" ? topup : null;
 
   const copyLink = async (link: string) => {
@@ -111,7 +111,7 @@ export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInqu
               <input inputMode="numeric" value={emailCredits} onChange={(e) => setEmailCredits(e.target.value)} placeholder="0" className={input} />
             </label>
             <label className="text-sm">
-              <span className={label}>Text Credits</span>
+              <span className={label}>SMS Credits</span>
               <input inputMode="numeric" value={smsCredits} onChange={(e) => setSmsCredits(e.target.value)} placeholder="0" className={input} />
             </label>
             <label className="text-sm">
@@ -138,7 +138,7 @@ export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInqu
               disabled={!creditsValid || busy || Boolean(pending)}
               title={pending ? "Withdraw the payment link first" : "Adds the credits now without charging"}
               onClick={() => {
-                if (!window.confirm(`Add ${email} email and ${sms} text credits to ${inquiry.companyName} for free? This closes the request and emails the customer.`)) return;
+                if (!window.confirm(`Add ${email} email and ${sms} SMS credits to ${inquiry.companyName} for free? This closes the request and emails the customer.`)) return;
                 grant.mutate({ id: inquiry.id, emailCredits: email, smsCredits: sms, note: note.trim() || undefined });
               }}
             >

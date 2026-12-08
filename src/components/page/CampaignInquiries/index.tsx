@@ -72,7 +72,7 @@ export default function CampaignInquiries() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Campaign Inquiries</h1>
           </div>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
-            People who asked Gotham to run a text or email campaign, from the “Start hiring with Gotham” form.
+            People who asked Gotham to run an SMS or email campaign, from the “Start hiring with Gotham” form.
           </p>
         </div>
         {stats && (
@@ -83,6 +83,25 @@ export default function CampaignInquiries() {
       </div>
 
       <div className="space-y-4 p-6">
+        {/* Management numbers: how many inquired, when, and how many bought a package */}
+        {stats && (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            {[
+              { label: "Inquired", value: stats.total.toLocaleString("en-US"), note: "All time" },
+              { label: "Last 7 / 30 Days", value: `${stats.lastSevenDays} / ${stats.lastThirtyDays}`, note: "New inquiries" },
+              { label: "Latest Inquiry", value: stats.latestInquiryAt ? new Date(stats.latestInquiryAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "–", note: "Date received" },
+              { label: "Bought a Custom Package", value: stats.purchased.toLocaleString("en-US"), note: `${stats.conversionRate}% of inquiries` },
+              { label: "Bought a Self-Serve Plan", value: stats.purchasedSelfServe.toLocaleString("en-US"), note: "Paid plans" },
+            ].map((card) => (
+              <div key={card.label} className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">{card.label}</p>
+                <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{card.value}</p>
+                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{card.note}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Status filter chips */}
         <div className="flex flex-wrap gap-2">
           {chips.map((chip) => {
@@ -174,7 +193,7 @@ export default function CampaignInquiries() {
               <table className="w-full">
                 <thead className="bg-gray-50 dark:bg-gray-900/50">
                   <tr>
-                    {["Reference", "Contact", "Campaign", "Company Size", "Status", "Owner", "Call", "Received"].map((heading) => (
+                    {["Reference", "Contact", "Campaign", "Company Size", "Monthly Budget", "Status", "Owner", "Call", "Received"].map((heading) => (
                       <th key={heading} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{heading}</th>
                     ))}
                   </tr>
@@ -192,6 +211,7 @@ export default function CampaignInquiries() {
                         {row.campaignType ? CAMPAIGN_TYPE_LABELS[row.campaignType] : <span className="text-gray-400">Not Chosen</span>}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.companySize ? `${row.companySize} employees` : row.estimatedAudienceSize ?? <span className="text-gray-400">–</span>}</td>
+                      <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.estimatedMonthlyBudget ?? <span className="text-gray-400">–</span>}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLES[row.status]}`}>{STATUS_LABELS[row.status]}</span>
                         {row.notifyError && <span title={row.notifyError} className="ml-2 text-xs text-red-600">Email Issue</span>}

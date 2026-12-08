@@ -197,7 +197,7 @@ export default function PrepareCampaign({ id }: { id: string }) {
       {/* Header */}
       <div>
         <Link href="/admin/campaigns/managed" className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> Back to Managed Campaigns
+          <ArrowLeft className="h-4 w-4" /> Back to Custom Package Campaigns
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -212,6 +212,56 @@ export default function PrepareCampaign({ id }: { id: string }) {
           <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[campaign.status]}`}>{STATUS_LABELS[campaign.status]}</span>
         </div>
       </div>
+
+      {campaign.results && (
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-base font-semibold text-gray-900 dark:text-white">Results</h2>
+            <p className="m-0 text-xs text-gray-500">
+              {campaign.launchedAt ? `${campaign.status === "SCHEDULED" ? "Scheduled for" : "Sent"} ${formatDateTime(campaign.launchedAt)}` : ""}
+              {campaign.cityState ? ` · ${campaign.cityState}` : ""}
+            </p>
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              ["Candidates Reached", campaign.results.people],
+              ["Messages Sent", campaign.results.sent],
+              ["Delivered", campaign.results.delivered],
+              ...(campaign.channels.includes("EMAIL") ? [["Email Opens", campaign.results.opened]] : []),
+              ["Link Clicks", campaign.results.clicked],
+              ["Failed", campaign.results.failed],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+                <dt className="text-xs uppercase tracking-wide text-gray-500">{label}</dt>
+                <dd className="mt-1 text-xl font-bold text-gray-900 dark:text-white">{Number(value).toLocaleString("en-US")}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="m-0 mt-2 text-xs text-gray-500">
+            {campaign.results.emailSent.toLocaleString("en-US")} emails and {campaign.results.smsSent.toLocaleString("en-US")} SMS messages. SMS messages have no opens, only link clicks. An email counts as delivered once it is sent.
+          </p>
+          {campaign.breakdown && (
+            <div className="mt-5 grid gap-6 sm:grid-cols-2">
+              {[
+                ["By Occupation", campaign.breakdown.bySpecialty],
+                ["By City and State", campaign.breakdown.byLocation],
+              ].map(([title, rows]) => (
+                <div key={String(title)}>
+                  <h3 className="m-0 text-sm font-semibold text-gray-900 dark:text-white">{String(title)}</h3>
+                  <ul className="m-0 mt-2 list-none divide-y divide-gray-100 p-0 text-sm dark:divide-gray-800">
+                    {(rows as { label: string; count: number }[]).map((row) => (
+                      <li key={row.label} className="flex justify-between py-1.5">
+                        <span className="text-gray-700 dark:text-gray-300">{row.label}</span>
+                        <span className="font-semibold text-gray-900 dark:text-white">{row.count.toLocaleString("en-US")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {campaign.status === "READY_FOR_APPROVAL" && (
         <div className="flex items-start gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-900/10 dark:text-indigo-200">
@@ -279,7 +329,7 @@ export default function PrepareCampaign({ id }: { id: string }) {
                 {estimate && (
                   <ul className="m-0 list-none space-y-1 p-0 text-gray-700 dark:text-gray-300">
                     {hasEmail && <li>{estimate.deliverable.email.toLocaleString("en-US")} emails will be sent (opted in)</li>}
-                    {hasSms && <li>{estimate.deliverable.sms.toLocaleString("en-US")} texts will be sent (opted in)</li>}
+                    {hasSms && <li>{estimate.deliverable.sms.toLocaleString("en-US")} SMS messages will be sent (opted in)</li>}
                   </ul>
                 )}
                 <p className="m-0 border-t border-gray-100 pt-2 text-gray-700 dark:border-gray-800 dark:text-gray-300">
@@ -287,7 +337,7 @@ export default function PrepareCampaign({ id }: { id: string }) {
                   {campaign.creditsAvailable
                     ? [
                         hasEmail && `Email ${campaign.creditsAvailable.EMAIL.toLocaleString("en-US")}`,
-                        hasSms && `Text ${campaign.creditsAvailable.SMS.toLocaleString("en-US")}`,
+                        hasSms && `SMS ${campaign.creditsAvailable.SMS.toLocaleString("en-US")}`,
                       ]
                         .filter(Boolean)
                         .join(" · ")
@@ -298,13 +348,13 @@ export default function PrepareCampaign({ id }: { id: string }) {
                     const textCredits = estimate.deliverable.sms * (smsCost?.segments ?? 1);
                     const short = [
                       hasEmail && estimate.deliverable.email > campaign.creditsAvailable.EMAIL && "email",
-                      hasSms && textCredits > campaign.creditsAvailable.SMS && "text",
+                      hasSms && textCredits > campaign.creditsAvailable.SMS && "SMS",
                     ].filter(Boolean);
                     return (
                       <>
                         {hasSms && smsCost && (
                           <span className="mt-1 block text-xs text-gray-500">
-                            Texts need about {textCredits.toLocaleString("en-US")} credits ({estimate.deliverable.sms.toLocaleString("en-US")} texts × {smsCost.segments} each).
+                            SMS needs about {textCredits.toLocaleString("en-US")} credits ({estimate.deliverable.sms.toLocaleString("en-US")} SMS × {smsCost.segments} each).
                           </span>
                         )}
                         {short.length > 0 && (
@@ -325,6 +375,31 @@ export default function PrepareCampaign({ id }: { id: string }) {
         <fieldset disabled={!editable || busy} className="m-0 min-w-0 space-y-6 border-0 p-0">
           <Section title="1. Audience" hint="Who should receive this campaign.">
             <Field label="Occupations">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                {occupations && occupations.length > 0 ? (
+                  <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200">
+                    {occupations.reduce((sum, o) => sum + o.count, 0).toLocaleString("en-US")} total candidates
+                  </span>
+                ) : <span />}
+                <div className="flex items-center gap-3 text-sm font-medium">
+                  <button
+                    type="button"
+                    onClick={() => update({ specialties: Array.from(new Set([...form.specialties, ...filteredOccupations.map((o) => o.id)])) })}
+                    disabled={!occupations || filteredOccupations.length === 0}
+                    className="text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Select All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update({ specialties: [] })}
+                    disabled={form.specialties.length === 0}
+                    className="text-gray-600 hover:text-gray-900 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400"
+                  >
+                    Clear All
+                  </button>
+                </div>
+              </div>
               <div className="relative mb-2">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input value={occupationSearch} onChange={(event) => setOccupationSearch(event.target.value)} placeholder="Search occupations" className={`${inputClass} pl-9`} />
@@ -351,7 +426,12 @@ export default function PrepareCampaign({ id }: { id: string }) {
                   ))
                 )}
               </div>
-              {form.specialties.length > 0 && <p className="mt-1.5 text-xs text-gray-500">{form.specialties.length} selected</p>}
+              {form.specialties.length > 0 && (
+                <p className="mt-1.5 text-xs text-gray-500">
+                  {form.specialties.length} selected
+                  {occupations && ` · ${occupations.filter((o) => form.specialties.includes(o.id)).reduce((sum, o) => sum + o.count, 0).toLocaleString("en-US")} candidates`}
+                </p>
+              )}
             </Field>
 
             {/* The employer said where they want to hire, but the audience only follows a place (and radius) picked below. */}
@@ -414,10 +494,10 @@ export default function PrepareCampaign({ id }: { id: string }) {
             )}
             {hasSms && (
               <Field
-                label="Text Message"
+                label="SMS Message"
                 hint={
                   smsCost && form.smsBody.trim()
-                    ? `${form.smsBody.length} / ${SMS_BODY_MAX} characters typed. ${smsCost.characters} characters once sent, counting the tracking link and “Reply STOP to opt out.” (added automatically); each text uses up to ${smsCost.segments} credit${smsCost.segments === 1 ? "" : "s"}${smsCost.encoding === "UCS-2" ? " (special characters such as emoji or curly quotes make texts shorter and cost more)" : ""}.${smsCost.tooLong ? " Too long: texts over 1,600 characters cannot be sent." : ""}`
+                    ? `${form.smsBody.length} / ${SMS_BODY_MAX} characters typed. ${smsCost.characters} characters once sent, counting the tracking link and “Reply STOP to opt out.” (added automatically); each SMS uses up to ${smsCost.segments} credit${smsCost.segments === 1 ? "" : "s"}${smsCost.encoding === "UCS-2" ? " (special characters such as emoji or curly quotes make SMS messages shorter and cost more)" : ""}.${smsCost.tooLong ? " Too long: SMS messages over 1,600 characters cannot be sent." : ""}`
                       : `${form.smsBody.length} / ${SMS_BODY_MAX} characters typed. The tracking link and “Reply STOP to opt out.” are added automatically.`
                 }
               >
@@ -531,16 +611,15 @@ function LocationPicker({
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-800 dark:bg-gray-800 dark:text-gray-200">
             <MapPin className="h-4 w-4 text-primary" /> {location}
           </span>
-          <div className="relative">
-            <select value={radius} onChange={(event) => onRadius(event.target.value)} disabled={disabled} className="min-w-[190px] cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-10 text-sm disabled:cursor-not-allowed dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-              <option value="">No Radius (everywhere)</option>
-              {RADIUS_OPTIONS.map((miles) => <option key={miles} value={miles}>within {miles} miles</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-          </div>
           <button type="button" onClick={onClear} disabled={disabled} className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400">Change</button>
         </div>
       ) : (
+        <div>
+        {initialQuery && !query && (
+          <button type="button" onClick={() => setQuery(initialQuery)} disabled={disabled} className="mb-2 text-xs font-medium text-primary hover:underline">
+            Use the employer&apos;s location: {initialQuery}
+          </button>
+        )}
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={initialQuery ? `Search a ZIP or city, e.g. ${initialQuery}` : "Search a ZIP code or city"} className={`${inputClass} pl-9`} />
@@ -567,8 +646,38 @@ function LocationPicker({
             </ul>
           )}
         </div>
+        </div>
       )}
-      <p className="mt-1 text-xs text-gray-500">Pick a place to limit the audience to people within a radius. Skip it to include everyone matching the occupations.</p>
+      <div className="mt-3">
+        <span className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
+          Search Radius <span className="font-normal text-gray-500">(click again to clear)</span>
+        </span>
+        <div className="flex flex-wrap gap-2">
+          {RADIUS_OPTIONS.map((miles) => {
+            const on = radius === miles;
+            return (
+              <button
+                key={miles}
+                type="button"
+                disabled={disabled}
+                onClick={() => onRadius(on ? "" : miles)}
+                className={`rounded-lg border px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${on ? "border-primary bg-emerald-50 text-primary ring-1 ring-primary dark:bg-emerald-900/20" : "border-gray-200 text-gray-700 hover:border-gray-300 dark:border-gray-700 dark:text-gray-300"}`}
+              >
+                {miles} mi
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2 text-xs text-gray-500">
+          {location && hasPoint && radius
+            ? `Only candidates within ${radius} miles of ${location} are included.`
+            : location && hasPoint
+              ? "Pick a radius to use this location. Until you do, the audience is not limited by place."
+              : radius
+                ? "Choose a location above so the radius has a centre. Until you do, the audience is not limited by place."
+                : "Pick a place and a radius to limit the audience. Skip both to include everyone matching the occupations."}
+        </p>
+      </div>
     </div>
   );
 }

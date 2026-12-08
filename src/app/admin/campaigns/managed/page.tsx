@@ -4,7 +4,7 @@ import FullScreenSpinner from "@/components/ui/FullScreenSpinner";
 
 export default function ManagedCampaignsPage() {
   return (
-    <Suspense fallback={<FullScreenSpinner isVisible={true} message="Loading managed campaigns..." />}>
+    <Suspense fallback={<FullScreenSpinner isVisible={true} message="Loading Custom Package campaigns..." />}>
       <CampaignManaged />
     </Suspense>
   );

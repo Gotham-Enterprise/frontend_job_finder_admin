@@ -10,6 +10,7 @@ import {
   CAMPAIGN_TYPE_LABELS,
   HEARD_ABOUT_LABELS,
   ORGANIZATION_LABELS,
+  PACKAGE_DURATION_LABELS,
   STATUS_LABELS,
   STATUS_STYLES,
   callIsLive,
@@ -138,6 +139,8 @@ export default function InquiryDetailPanel({ inquiry, onClose }: Props) {
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Campaign">{inquiry.campaignType ? CAMPAIGN_TYPE_LABELS[inquiry.campaignType] : "Not Chosen"}</Field>
             <Field label="Company Size">{inquiry.companySize ? `${inquiry.companySize} employees` : null}</Field>
+            {inquiry.estimatedMonthlyBudget && <Field label="Estimated Monthly Budget">{inquiry.estimatedMonthlyBudget}</Field>}
+            {inquiry.packageDuration && <Field label="Package Duration">{PACKAGE_DURATION_LABELS[inquiry.packageDuration] ?? inquiry.packageDuration}</Field>}
             {inquiry.estimatedAudienceSize && <Field label="Estimated Audience">{inquiry.estimatedAudienceSize}</Field>}
             {inquiry.howDidYouHear && <Field label="Heard About Us">{HEARD_ABOUT_LABELS[inquiry.howDidYouHear] ?? inquiry.howDidYouHear}</Field>}
             <div className="sm:col-span-2"><Field label="Primary Goal"><span className="whitespace-pre-wrap">{inquiry.primaryGoal}</span></Field></div>

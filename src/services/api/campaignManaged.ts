@@ -13,6 +13,26 @@ export type ManagedStatus =
 export type ManagedTab = "ALL" | "TO_PREPARE" | "AWAITING_APPROVAL" | "AWAITING_DETAILS" | "LIVE";
 export type ManagedChannel = "EMAIL" | "SMS";
 
+/** What a launched campaign achieved. Opens are email only (a text has no open). */
+export interface ManagedResults {
+  sent: number;
+  delivered: number;
+  failed: number;
+  emailSent: number;
+  smsSent: number;
+  opened: number;
+  clicked: number;
+  replied: number;
+  unsubscribed: number;
+  /** Candidates reached (one person on both channels counts once). */
+  people: number;
+}
+
+export interface ManagedBreakdownRow {
+  label: string;
+  count: number;
+}
+
 export interface ManagedCampaignSummary {
   id: string;
   name: string;
@@ -25,6 +45,10 @@ export interface ManagedCampaignSummary {
   cityState: string | null;
   matchedCount: number | null;
   scheduledFor: string | null;
+  /** When it went out (or is set to), once it is live. */
+  launchedAt: string | null;
+  /** Null until the campaign is live. */
+  results: ManagedResults | null;
   preparedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -96,6 +120,8 @@ export interface ManagedCampaignDetail extends ManagedCampaignSummary {
   /** The employer's credits in each channel (email and text are separate balances). */
   creditsAvailable: { EMAIL: number; SMS: number } | null;
   editable: boolean;
+  /** Who a launched campaign reached, by occupation and by place. Null until it is live. */
+  breakdown: { bySpecialty: ManagedBreakdownRow[]; byLocation: ManagedBreakdownRow[] } | null;
 }
 
 export interface AudienceOccupation {

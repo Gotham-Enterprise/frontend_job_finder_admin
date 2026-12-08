@@ -101,10 +101,12 @@ const navItems: NavItem[] = [
     path: "/admin/campaigns",
     isAccessible: true,
     subItems: [
-      { name: "Managed Campaigns", path: "/admin/campaigns/managed" },
+      { name: "Custom Package Campaigns", path: "/admin/campaigns/managed" },
       { name: "Inquiries", path: "/admin/campaigns/inquiries" },
       { name: "Self-Serve Plans", path: "/admin/campaigns/plans" },
-      { name: "Flagged Content", path: "/admin/campaigns/content-flags" },
+      { name: "Coupons", path: "/admin/campaigns/coupons" },
+      // Hidden while CAMPAIGN_MODERATION_FAIL_OPEN is true on the backend (nothing is held for review). Set NEXT_PUBLIC_SHOW_CAMPAIGN_FLAGS=true to show it again.
+      ...(process.env.NEXT_PUBLIC_SHOW_CAMPAIGN_FLAGS === "true" ? [{ name: "Flagged Content", path: "/admin/campaigns/content-flags" }] : []),
     ],
   },
   {

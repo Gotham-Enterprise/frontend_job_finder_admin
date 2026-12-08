@@ -5,7 +5,17 @@ import { Check, CircleDashed, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { type CampaignDeal } from "@/services/api/campaignDeals";
 import { useCampaignDeal, useDealActions } from "@/services/hooks/useCampaignDeal";
 import { showToast } from "@/services/utils/toast";
+import { useCampaignCoupons } from "@/services/hooks/useCampaignCoupons";
 import { formatDateTime } from "./labels";
+
+// How long the package is paid for, and the discount for it. Keep in step with TERMS in the backend (campaign_terms.js).
+const TERMS = [
+  { months: 1, label: "Monthly", discount: 0 },
+  { months: 3, label: "Quarterly (3 months)", discount: 5 },
+  { months: 6, label: "Semi-Annual (6 months)", discount: 10 },
+  { months: 12, label: "Annual (12 months)", discount: 15 },
+];
+const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const input =
   "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
@@ -38,6 +48,9 @@ export default function InquiryDealPanel({ inquiryId }: { inquiryId: string }) {
   const [smsCredits, setSmsCredits] = useState("");
   const [price, setPrice] = useState("");
   const [notes, setNotes] = useState("");
+  const [termMonths, setTermMonths] = useState(1);
+  const [couponCode, setCouponCode] = useState("");
+  const { data: coupons } = useCampaignCoupons();
 
   // Fill the form from the saved deal whenever it changes.
   useEffect(() => {
@@ -45,6 +58,8 @@ export default function InquiryDealPanel({ inquiryId }: { inquiryId: string }) {
     setSmsCredits(deal ? String(deal.quote.smsCredits) : "");
     setPrice(deal ? String(deal.quote.priceInCents / 100) : "");
     setNotes(deal?.quote.notes ?? "");
+    setTermMonths(deal?.quote.termMonths ?? 1);
+    setCouponCode(deal?.quote.couponCode ?? "");
   }, [deal?.updatedAt, inquiryId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) {
@@ -60,8 +75,16 @@ export default function InquiryDealPanel({ inquiryId }: { inquiryId: string }) {
     Number(emailCredits) !== deal.quote.emailCredits ||
     Number(smsCredits) !== deal.quote.smsCredits ||
     Math.round(Number(price) * 100) !== deal.quote.priceInCents ||
+    termMonths !== deal.quote.termMonths ||
+    couponCode !== (deal.quote.couponCode ?? "") ||
     (notes || "") !== (deal.quote.notes ?? "");
   const quoteValid = Number(emailCredits) >= 0 && Number(smsCredits) >= 0 && Number(emailCredits) + Number(smsCredits) > 0 && Number(price) > 0;
+  // What the customer will pay each time, worked out the same way the server does.
+  const term = TERMS.find((t) => t.months === termMonths) ?? TERMS[0];
+  const pickedCoupon = coupons?.find((c) => c.code === couponCode);
+  const couponPercent = pickedCoupon?.percentOff ?? (couponCode && couponCode === deal?.quote.couponCode ? deal.quote.couponPercent : 0);
+  const charge = Math.round(Math.round(Number(price) * 100) * term.months * (1 - term.discount / 100) * (1 - couponPercent / 100));
+  const usableCoupons = (coupons ?? []).filter((c) => c.isActive || c.code === couponCode);
   const needsAgreement = deal ? deal.agreement.required : true;
   const busy = Object.values(act).some((m) => m.isPending);
 
@@ -99,13 +122,38 @@ export default function InquiryDealPanel({ inquiryId }: { inquiryId: string }) {
             <input type="number" min={0} step="0.01" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className={input} disabled={Boolean(d?.payment.paidAt)} />
           </label>
         </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="text-sm">
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500">Package Length</span>
+            <select value={termMonths} onChange={(e) => setTermMonths(Number(e.target.value))} className={input} disabled={Boolean(d?.payment.paidAt)}>
+              {TERMS.map((t) => (
+                <option key={t.months} value={t.months}>{t.label}{t.discount ? `: ${t.discount}% off` : ""}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500">Campaigns Coupon (Optional)</span>
+            <select value={couponCode} onChange={(e) => setCouponCode(e.target.value)} className={input} disabled={Boolean(d?.payment.paidAt)}>
+              <option value="">No coupon</option>
+              {usableCoupons.map((c) => (
+                <option key={c.id} value={c.code}>{c.code}: {c.percentOff}% off</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {Number(price) > 0 && (
+          <p className="m-0 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+            The customer pays <b>{money(charge)}</b>{term.months === 1 ? " each month" : ` every ${term.months} months`}
+            {term.months > 1 && <> ({money(Math.round(charge / term.months))} a month)</>}. It renews for the same {term.months === 1 ? "month" : `${term.months} months`} until they cancel, and each payment adds {term.months === 1 ? "that month's" : `all ${term.months} months of`} credits.
+          </p>
+        )}
         <label className="block text-sm">
           <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500">Notes for the Customer (Optional)</span>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000} className={input} disabled={Boolean(d?.payment.paidAt)} />
         </label>
         {d?.quote.sentAt === null && d && !quoteDirty && <p className="m-0 text-xs text-gray-500">Saved. Email it to the customer when you are ready.</p>}
         <div className="flex flex-wrap gap-2">
-          <button className={primary} disabled={busy || !quoteValid || !quoteDirty || Boolean(d?.payment.paidAt)} onClick={() => act.saveQuote.mutate({ emailCredits: Number(emailCredits), smsCredits: Number(smsCredits), priceInDollars: Number(price), notes })}>
+          <button className={primary} disabled={busy || !quoteValid || !quoteDirty || Boolean(d?.payment.paidAt)} onClick={() => act.saveQuote.mutate({ emailCredits: Number(emailCredits), smsCredits: Number(smsCredits), priceInDollars: Number(price), notes, termMonths, couponCode })}>
             {act.saveQuote.isPending && <Spinner />} Save Quote
           </button>
           <button className={secondary} disabled={busy || !d || quoteDirty || !d.quote.complete || Boolean(d.payment.paidAt)} onClick={() => d && act.sendQuote.mutate(d.id)}>

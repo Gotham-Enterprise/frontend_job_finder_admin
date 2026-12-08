@@ -32,6 +32,10 @@ export interface CampaignInquiry {
   howDidYouHear: string | null;
   primaryGoal: string | null;
   estimatedAudienceSize: string | null;
+  /** What the lead expects to spend each month (a range, saved as shown). */
+  estimatedMonthlyBudget?: string | null;
+  /** MONTHLY | QUARTERLY | SEMI_ANNUAL | ANNUAL */
+  packageDuration?: string | null;
   notes: string | null;
   status: InquiryStatus;
   assignedTo: string | null;
@@ -61,6 +65,15 @@ export interface CampaignInquiryStats {
   total: number;
   byStatus: Record<InquiryStatus, number>;
   lastSevenDays: number;
+  lastThirtyDays: number;
+  /** When the newest inquiry arrived. */
+  latestInquiryAt: string | null;
+  /** Custom Packages from an inquiry that have been paid. */
+  purchased: number;
+  /** Self-serve plans that have been paid. */
+  purchasedSelfServe: number;
+  /** Purchased Custom Packages as a percentage of all inquiries. */
+  conversionRate: number;
 }
 
 export interface CampaignInquiryFilters {
