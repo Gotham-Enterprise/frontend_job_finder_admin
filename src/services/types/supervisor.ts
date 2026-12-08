@@ -111,8 +111,10 @@ export interface SupervisorFilters {
   verificationStatus?: VerificationStatus | "";
   /** Filter by the supervisor's primary type (e.g. "Medical Director"). */
   supervisorType?: string;
-  /** Which admin list: Supervisors (everyone but Medical Directors) or Medical Directors. */
-  group?: "supervisors" | "medicalDirectors";
+  /** Comma-separated primary types to leave out. */
+  excludeSupervisorType?: string;
+  /** Which admin list: Supervisors (everyone but Medical Directors and Preceptors), Medical Directors, or Preceptors. */
+  group?: "supervisors" | "medicalDirectors" | "preceptors";
   subscriptionType?: SupervisorSubscriptionType | "";
   /** Inclusive YYYY-MM-DD bounds on the active subscription's currentPeriodStart / currentPeriodEnd. */
   subscriptionStartFrom?: string;

@@ -35,12 +35,15 @@ const storageKeys = (prefix: string) => ({
   selectedItem: `${prefix}-selected-item`,
 });
 
+export const PRECEPTOR_TYPE = "Preceptor";
+
 export const SUPERVISOR_LIST_CONFIG: Record<
   SupervisorListMode,
   { basePath: string; keys: ReturnType<typeof storageKeys> }
 > = {
   supervisors: { basePath: "/admin/supervisors", keys: storageKeys("supervisor") },
   medicalDirectors: { basePath: "/admin/medical-directors", keys: storageKeys("medical-director") },
+  preceptors: { basePath: "/admin/preceptors", keys: storageKeys("preceptor") },
 };
 
 export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => {
@@ -54,7 +57,8 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
     if (hasUrlParams) {
       const keyword = searchParams.get("keyword") || "";
       const statusParam = searchParams.get("verificationStatus");
-      const typeParam = searchParams.get("supervisorType");
+      // Only the Supervisors page has a type filter; the other lists are one type each.
+      const typeParam = mode === "supervisors" ? searchParams.get("supervisorType") : null;
       const subscriptionParam = searchParams.get("subscriptionType");
       const validSubscription =
         subscriptionParam && ["PAID", "FREE"].includes(subscriptionParam)
@@ -192,7 +196,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
     if (initialFilters.keyword || (initialFilters.page && initialFilters.page > 1)) {
       setHasRestoredFromState(true);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   // Sync filters to URL
   useEffect(() => {
@@ -216,7 +220,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
     if (newURL !== currentURL) {
       router.replace(`${basePath}${newURL}`, { scroll: false });
     }
-  }, [filters, router]);
+  }, [filters, router, basePath]);
 
   // Restore scroll on back navigation
   useEffect(() => {
@@ -234,7 +238,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
     if (typeof window !== "undefined") {
       localStorage.setItem(keys.scrollPosition, window.scrollY.toString());
     }
-  }, []);
+  }, [keys.scrollPosition]);
 
   const saveSearchState = useCallback(() => {
     if (typeof window !== "undefined") {
@@ -254,7 +258,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
         })
       );
     }
-  }, [filters]);
+  }, [filters, keys.searchState]);
 
   const { data, isLoading, error, refetch } = useSupervisors({ ...filters, group: mode });
 
@@ -317,11 +321,11 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
   // Primary-type filter options from the seeded hierarchy (Medical Director,
   // Supervising Physician, ...).
   const { data: supervisorTypesData = [] } = useSupervisorTypesData();
-  // Medical Directors have their own page, so the Supervisors type filter leaves them out.
+  // Medical Directors and Preceptors have their own pages, so the Supervisors type filter leaves them out.
   const typeOptions = useMemo(
     () =>
       supervisorTypesData
-        .filter((t) => t.name !== MEDICAL_DIRECTOR_TYPE)
+        .filter((t) => t.name !== MEDICAL_DIRECTOR_TYPE && t.name !== PRECEPTOR_TYPE)
         .map((t) => ({ value: t.name, label: t.name })),
     [supervisorTypesData]
   );
@@ -362,7 +366,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
 
       router.push(`${basePath}/details/${supervisorId}`);
     },
-    [router, saveScrollPosition, saveSearchState]
+    [router, saveScrollPosition, saveSearchState, basePath, keys.preserveState, keys.selectedItem]
   );
 
   const openEditModal = useCallback((supervisorId: string, fullName: string) => {
@@ -475,7 +479,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
       localStorage.removeItem(keys.scrollPosition);
       localStorage.removeItem(keys.searchState);
     }
-  }, []);
+  }, [keys.scrollPosition, keys.searchState]);
 
   const clearIndividualFilter = useCallback(
     (filterType: string) => {
@@ -534,9 +538,11 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [searchInput, isInitialized, filters.keyword, hasRestoredFromState, initialFilters.keyword]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [searchInput, isInitialized, filters.keyword, hasRestoredFromState, initialFilters.keyword]);
 
   return {
+    basePath,
+
     filters,
     searchInput,
     setSearchInput,
