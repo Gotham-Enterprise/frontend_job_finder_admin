@@ -91,6 +91,17 @@ export const GLOBAL_PERMISSION_CONFIG: GlobalPermissionConfig = {
       description: "Manage affiliate partners, links, feeds, and analytics",
       path: "/admin/affiliates",
     },
+    {
+      key: "billingCodes",
+      name: "Billing Codes",
+      icon: "BlogIcon",
+      description: "Import CMS code sets and curate the public billing code library",
+      path: "/admin/billing-codes",
+      subItems: [
+        { name: "Codes", path: "/admin/billing-codes", requiredPermission: "view" },
+        { name: "Data Sources", path: "/admin/billing-codes/imports", requiredPermission: "view" },
+      ],
+    },
   ],
 
   defaultPermissions: {
@@ -106,6 +117,7 @@ export const GLOBAL_PERMISSION_CONFIG: GlobalPermissionConfig = {
     // forum: { view: true, create: false, update: false, delete: false },
     unlockRequest: { view: true, create: false, update: false, delete: false },
     affiliates: { view: false, create: false, update: false, delete: false },
+    billingCodes: { view: false, create: false, update: false, delete: false },
   },
 
   roleBasedPermissions: {
@@ -122,6 +134,7 @@ export const GLOBAL_PERMISSION_CONFIG: GlobalPermissionConfig = {
       // forum: { view: true, create: false, update: true, delete: true },
       unlockRequest: { view: true, create: false, update: false, delete: true },
       affiliates: { view: true, create: true, update: true, delete: true },
+      billingCodes: { view: true, create: true, update: true, delete: true },
     },
     "super-admin": {
       tickets: { view: true, create: true, update: true, delete: true },
@@ -136,6 +149,7 @@ export const GLOBAL_PERMISSION_CONFIG: GlobalPermissionConfig = {
       // forum: { view: true, create: false, update: true, delete: true },
       unlockRequest: { view: true, create: false, update: false, delete: true },
       affiliates: { view: true, create: true, update: true, delete: true },
+      billingCodes: { view: true, create: true, update: true, delete: true },
     },
   },
 };

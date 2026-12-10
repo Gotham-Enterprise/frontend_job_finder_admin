@@ -17,6 +17,7 @@ const MOCK_CURRENT_USER_PERMISSIONS = {
   forum: { view: true, create: false, update: true, delete: false },
   unlockRequest: { view: true, create: false, update: false, delete: false },
   affiliates: { view: true, create: true, update: true, delete: true },
+  billingCodes: { view: false, create: false, update: false, delete: false },
 };
 
 const UserManagementContainer: React.FC = () => {

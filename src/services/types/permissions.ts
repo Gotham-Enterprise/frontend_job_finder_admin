@@ -18,6 +18,7 @@ export interface UserPermissions {
   // forum: Permission;
   unlockRequest: Permission;
   affiliates: Permission;
+  billingCodes: Permission;
 }
 
 export interface CreateUserFormData {
@@ -47,6 +48,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
   { key: "careers", label: "Careers" },
   { key: "unlockRequest", label: "Unlock Requests" },
   { key: "affiliates", label: "Affiliates" },
+  { key: "billingCodes", label: "Billing Codes" },
 ];
 
 export const DEFAULT_PERMISSIONS: UserPermissions = {
@@ -62,6 +64,7 @@ export const DEFAULT_PERMISSIONS: UserPermissions = {
   // forum: { view: true, create: false, update: false, delete: false },
   unlockRequest: { view: true, create: false, update: false, delete: false },
   affiliates: { view: false, create: false, update: false, delete: false },
+  billingCodes: { view: false, create: false, update: false, delete: false },
 };
 
 export const ROLE_OPTIONS = [

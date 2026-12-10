@@ -99,6 +99,7 @@ export const transformApiUserToFormData = (user: AdminUser, apiRoles: { id: numb
           'Jobs': 'jobs',
           'Medical Library': 'medicalLibrary',
           'Unlock Requests': 'unlockRequest',
+          'Billing Codes': 'billingCodes',
         };
         
         const mappedKey = keyMap[moduleKey] || moduleKey.toLowerCase().replace(/\s+/g, '');
