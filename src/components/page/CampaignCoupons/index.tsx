@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Loader2, Plus, TicketPercent } from "lucide-react";
 import { useCampaignCoupons, useCreateCampaignCoupon, useSetCampaignCouponAdminOnly, useToggleCampaignCoupon } from "@/services/hooks/useCampaignCoupons";
+import ExpiryPicker from "./ExpiryPicker";
 
 const input = "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white";
 const label = "mb-1 block text-xs font-medium uppercase tracking-wide text-gray-500";
@@ -68,7 +69,7 @@ export default function CampaignCoupons() {
             <label className="block text-sm"><span className={label}>Code</span><input value={code} maxLength={32} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="SPRING20" className={input} /></label>
             <label className="block text-sm"><span className={label}>Percent Off</span><input type="number" min={1} max={100} value={percent} onChange={(e) => setPercent(e.target.value)} placeholder="20" className={input} /></label>
             <label className="block text-sm"><span className={label}>Use Limit (Optional)</span><input type="number" min={1} value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="Unlimited" className={input} /></label>
-            <label className="block text-sm"><span className={label}>Expires (Optional)</span><input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} className={input} /></label>
+            <label className="block text-sm"><span className={label}>Expires (Optional)</span><ExpiryPicker value={expires} onChange={setExpires} className={input} /></label>
           </div>
           <label className="flex cursor-pointer items-start gap-3 text-sm">
             <input type="checkbox" checked={adminOnly} onChange={(e) => setAdminOnlyChoice(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#006D36]" />

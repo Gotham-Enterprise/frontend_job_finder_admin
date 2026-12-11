@@ -6,6 +6,7 @@ import { type CampaignInquiry } from "@/services/api/campaignInquiries";
 import { useCreditTopup, useCreditTopupActions, useGrantInquiryCredits } from "@/services/hooks/useCampaignInquiries";
 import { showToast } from "@/services/utils/toast";
 import { formatDateTime } from "./labels";
+import { creditsWanted, isCustomerRequest, wasGrantedFree } from "./actions";
 
 const input =
   "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
@@ -20,14 +21,14 @@ const money = (cents: number) => (cents / 100).toLocaleString("en-US", { style: 
 const creditsText = (email: number, sms: number) => [email > 0 && `${email.toLocaleString("en-US")} email`, sms > 0 && `${sms.toLocaleString("en-US")} SMS`].filter(Boolean).join(" and ");
 
 // For a request from an existing customer: sell them one-off credits. The customer gets a one-time Stripe payment link and
-// the credits are added when they pay. (Or add them free, for goodwill.) A bigger monthly plan is the quote below.
+// the credits are added when they pay. (Or add them free, for goodwill.)
 export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInquiry }) {
-  const isCustomer = inquiry.source === "IN_APP" && Boolean(inquiry.companyId);
+  const isCustomer = isCustomerRequest(inquiry);
   const { data: topup } = useCreditTopup(inquiry.id, isCustomer);
   const act = useCreditTopupActions(inquiry.id);
   const grant = useGrantInquiryCredits();
-  const [emailCredits, setEmailCredits] = useState("");
-  const [smsCredits, setSmsCredits] = useState("");
+  const [emailCredits, setEmailCredits] = useState(() => creditsWanted(inquiry.notes).email);
+  const [smsCredits, setSmsCredits] = useState(() => creditsWanted(inquiry.notes).sms);
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
 
@@ -38,8 +39,8 @@ export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInqu
   const dollars = Number(price);
   const creditsValid = Number.isInteger(email) && Number.isInteger(sms) && email + sms > 0 && email <= 1_000_000 && sms <= 1_000_000;
   const priceValid = price.trim() !== "" && Number.isFinite(dollars) && dollars >= 0.5 && dollars <= 100000;
-  const busy = act.send.isPending || act.resend.isPending || act.cancel.isPending || act.simulate.isPending || grant.isPending;
-  const grantedFree = inquiry.status === "CONVERTED" && /Added \d+ email \+ \d+ (?:text|SMS) credits/.test(inquiry.internalNotes ?? "");
+  const busy = act.send.isPending || act.resend.isPending || act.cancel.isPending || grant.isPending;
+  const grantedFree = wasGrantedFree(inquiry);
   const pending = topup?.status === "PENDING" ? topup : null;
 
   const copyLink = async (link: string) => {
@@ -55,7 +56,7 @@ export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInqu
     <section className="mt-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
       <h3 className="m-0 text-sm font-semibold text-gray-900 dark:text-white">Sell One-Off Credits</h3>
       <p className="m-0 mt-1 text-xs text-gray-500">
-        The customer pays once with a Stripe link and the credits are added as soon as the payment arrives. No new plan is created and nothing renews. For a bigger monthly plan, use the quote below instead.
+        The customer pays once with a Stripe link and the credits are added as soon as the payment arrives. No new plan is created and nothing renews.
       </p>
 
       {topup?.status === "PAID" ? (
@@ -95,11 +96,6 @@ export default function InquiryCreditsPanel({ inquiry }: { inquiry: CampaignInqu
                 >
                   {act.cancel.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Withdraw the Link
                 </button>
-                {pending.canSimulate && (
-                  <button type="button" className={secondary} disabled={busy} onClick={() => act.simulate.mutate()}>
-                    {act.simulate.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Mark as Paid (test)
-                  </button>
-                )}
               </div>
             </div>
           )}

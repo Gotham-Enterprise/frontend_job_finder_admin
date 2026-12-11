@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from "react";
 import InquiryDealPanel from "./InquiryDealPanel";
 import InquiryCreditsPanel from "./InquiryCreditsPanel";
+import { actionsFor, isCustomerRequest } from "./actions";
+import { useCampaignDeal } from "@/services/hooks/useCampaignDeal";
 import { CheckCircle, ExternalLink, Mail, Phone, X, XCircle } from "lucide-react";
 import { INQUIRY_STATUSES, type CampaignInquiry, type InquiryStatus } from "@/services/api/campaignInquiries";
-import { useUpdateCampaignInquiry } from "@/services/hooks/useCampaignInquiries";
+import { useCreditTopup, useUpdateCampaignInquiry } from "@/services/hooks/useCampaignInquiries";
 import {
   CAMPAIGN_TYPE_LABELS,
   HEARD_ABOUT_LABELS,
@@ -56,6 +58,13 @@ export default function InquiryDetailPanel({ inquiry, onClose }: Props) {
   const [status, setStatus] = useState<InquiryStatus>("NEW");
   const [assignedTo, setAssignedTo] = useState("");
   const [notes, setNotes] = useState("");
+  // For a customer's question: what the team decided to offer them.
+  const [picked, setPicked] = useState<"credits" | "quote" | null>(null);
+  const customer = inquiry ? isCustomerRequest(inquiry) : false;
+  const { data: deal } = useCampaignDeal(inquiry?.id);
+  const { data: topup } = useCreditTopup(inquiry?.id, customer);
+
+  useEffect(() => setPicked(null), [inquiry?.id]);
 
   useEffect(() => {
     if (!inquiry) return;
@@ -71,6 +80,10 @@ export default function InquiryDetailPanel({ inquiry, onClose }: Props) {
   }, [onClose]);
 
   if (!inquiry) return null;
+
+  const actions = actionsFor(inquiry, { quote: Boolean(deal), topup: Boolean(topup) }, picked);
+  // The name is already under Contact, so the same line is not repeated inside the message.
+  const message = customer ? inquiry.notes?.replace(`Contact: ${inquiry.firstName} ${inquiry.lastName}\n`, "") : inquiry.notes;
 
   const dirty =
     status !== inquiry.status || assignedTo !== (inquiry.assignedTo ?? "") || notes !== (inquiry.internalNotes ?? "");
@@ -135,16 +148,17 @@ export default function InquiryDetailPanel({ inquiry, onClose }: Props) {
         </section>
 
         <section className="mt-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-          <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">Campaign Brief</h3>
+          <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">{customer ? "Their Request" : "Campaign Brief"}</h3>
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Campaign">{inquiry.campaignType ? CAMPAIGN_TYPE_LABELS[inquiry.campaignType] : "Not Chosen"}</Field>
-            <Field label="Company Size">{inquiry.companySize ? `${inquiry.companySize} employees` : null}</Field>
+            {/* A customer asking from their account does not fill in the lead form, so these would only read as blanks. */}
+            {(!customer || inquiry.campaignType) && <Field label="Campaign">{inquiry.campaignType ? CAMPAIGN_TYPE_LABELS[inquiry.campaignType] : "Not Chosen"}</Field>}
+            {(!customer || inquiry.companySize) && <Field label="Company Size">{inquiry.companySize ? `${inquiry.companySize} employees` : null}</Field>}
             {inquiry.estimatedMonthlyBudget && <Field label="Estimated Monthly Budget">{inquiry.estimatedMonthlyBudget}</Field>}
             {inquiry.packageDuration && <Field label="Package Duration">{PACKAGE_DURATION_LABELS[inquiry.packageDuration] ?? inquiry.packageDuration}</Field>}
             {inquiry.estimatedAudienceSize && <Field label="Estimated Audience">{inquiry.estimatedAudienceSize}</Field>}
             {inquiry.howDidYouHear && <Field label="Heard About Us">{HEARD_ABOUT_LABELS[inquiry.howDidYouHear] ?? inquiry.howDidYouHear}</Field>}
-            <div className="sm:col-span-2"><Field label="Primary Goal"><span className="whitespace-pre-wrap">{inquiry.primaryGoal}</span></Field></div>
-            <div className="sm:col-span-2"><Field label="Message"><span className="whitespace-pre-wrap">{inquiry.notes}</span></Field></div>
+            <div className="sm:col-span-2"><Field label={customer ? "Asking For" : "Primary Goal"}><span className="whitespace-pre-wrap">{inquiry.primaryGoal}</span></Field></div>
+            <div className="sm:col-span-2"><Field label="Message"><span className="whitespace-pre-wrap">{message}</span></Field></div>
           </dl>
         </section>
 
@@ -173,9 +187,33 @@ export default function InquiryDetailPanel({ inquiry, onClose }: Props) {
           )}
         </section>
 
-        <InquiryCreditsPanel key={inquiry.id} inquiry={inquiry} />
+        {actions.credits && <InquiryCreditsPanel key={inquiry.id} inquiry={inquiry} />}
 
-        <InquiryDealPanel inquiryId={inquiry.id} />
+        {actions.quote && <InquiryDealPanel inquiryId={inquiry.id} />}
+
+        {!actions.credits && !actions.quote && (
+          <section className="mt-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
+            <h3 className="m-0 text-sm font-semibold text-gray-900 dark:text-white">Existing Customer</h3>
+            <p className="m-0 mt-1 text-xs text-gray-500">Reply to their question. Only if they want to buy something, pick what to offer.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(
+                [
+                  ["credits", "Sell One-Off Credits"],
+                  ["quote", "Quote a Monthly Plan"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setPicked(value)}
+                  className="rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="mt-4 rounded-lg border border-gray-200 p-4 dark:border-gray-800">
           <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">Follow-Up</h3>

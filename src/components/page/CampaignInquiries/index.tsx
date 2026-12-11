@@ -11,6 +11,7 @@ import {
 } from "@/services/api/campaignInquiries";
 import { useCampaignInquiries, useCampaignInquiryStats } from "@/services/hooks/useCampaignInquiries";
 import InquiryDetailPanel from "./InquiryDetailPanel";
+import { queryType } from "./actions";
 import { CAMPAIGN_TYPE_LABELS, STATUS_DOTS, STATUS_LABELS, STATUS_STYLES, callIsLive, callStatusLabel, formatCallTime, formatDateTime } from "./labels";
 
 const PAGE_SIZE = 15;
@@ -72,7 +73,7 @@ export default function CampaignInquiries() {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Campaign Inquiries</h1>
           </div>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
-            People who asked Gotham to run an SMS or email campaign, from the “Start hiring with Gotham” form.
+            New leads from the website form, and requests from existing customers.
           </p>
         </div>
         {stats && (
@@ -193,7 +194,7 @@ export default function CampaignInquiries() {
               <table className="w-full">
                 <thead className="bg-gray-50 dark:bg-gray-900/50">
                   <tr>
-                    {["Reference", "Contact", "Campaign", "Company Size", "Monthly Budget", "Status", "Owner", "Call", "Received"].map((heading) => (
+                    {["Reference", "Query Type", "Contact", "Campaign", "Company Size", "Monthly Budget", "Status", "Owner", "Call", "Received"].map((heading) => (
                       <th key={heading} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{heading}</th>
                     ))}
                   </tr>
@@ -202,13 +203,16 @@ export default function CampaignInquiries() {
                   {data.inquiries.map((row) => (
                     <tr key={row.id} onClick={() => setOpenId(row.id)} className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/50">
                       <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-primary">{row.referenceCode}</td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${queryType(row).style}`}>{queryType(row).label}</span>
+                      </td>
                       <td className="px-4 py-3 text-sm">
                         <div className="font-medium text-gray-900 dark:text-white">{row.firstName} {row.lastName}</div>
                         <div className="text-xs text-gray-500">{row.companyName}</div>
                         <div className="text-xs text-gray-400">{row.email}</div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-                        {row.campaignType ? CAMPAIGN_TYPE_LABELS[row.campaignType] : <span className="text-gray-400">Not Chosen</span>}
+                        {row.campaignType ? CAMPAIGN_TYPE_LABELS[row.campaignType] : <span className="text-gray-400">{row.source === "IN_APP" ? "–" : "Not Chosen"}</span>}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.companySize ? `${row.companySize} employees` : row.estimatedAudienceSize ?? <span className="text-gray-400">–</span>}</td>
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.estimatedMonthlyBudget ?? <span className="text-gray-400">–</span>}</td>

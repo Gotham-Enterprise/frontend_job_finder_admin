@@ -257,14 +257,6 @@ export default function InquiryDealPanel({ inquiryId }: { inquiryId: string }) {
                   : `Paid until ${formatDateTime(d.renewal.currentPeriodEnd)}. Unused credits roll over when it renews.`}
               </p>
             )}
-            {d.canSimulatePayment && (
-              <div>
-                <button className={secondary} disabled={busy} onClick={() => act.simulatePayment.mutate(d.id)}>
-                  {act.simulatePayment.isPending && <Spinner />} Mark as Paid (test only)
-                </button>
-                <p className="m-0 mt-1 text-xs text-gray-500">For local testing, when Stripe cannot reach this computer. Not available in production.</p>
-              </div>
-            )}
           </>
         )}
       </Step>
