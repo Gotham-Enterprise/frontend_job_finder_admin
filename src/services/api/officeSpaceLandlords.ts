@@ -1,11 +1,19 @@
 import {
   OfficeSpaceLandlordFilters,
   OfficeSpaceLandlordListResponse,
+  OfficeSpaceLandlordSummary,
   OfficeSpaceLandlordToggleResponse,
 } from "../types/officeSpace";
 import { apiGet, apiPatch } from "./apiUtils";
 
 export const officeSpaceLandlordsApi = {
+  async getSummary(): Promise<{
+    success: boolean;
+    data: OfficeSpaceLandlordSummary;
+  }> {
+    return apiGet(`/api/admin/landlords/summary`);
+  },
+
   async listLandlords(
     filters: OfficeSpaceLandlordFilters = {}
   ): Promise<OfficeSpaceLandlordListResponse> {

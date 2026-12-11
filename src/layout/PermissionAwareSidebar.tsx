@@ -111,6 +111,18 @@ const navItems: NavItem[] = [
     ],
   },
   {
+    icon: <BoxIcon />,
+    name: "Office Spaces",
+    isAccessible: true,
+    subItems: [
+      { name: "All Listings", path: "/admin/office-spaces" },
+      { name: "Inquiries", path: "/admin/office-spaces/inquiries" },
+      { name: "Landlords", path: "/admin/office-spaces/landlords" },
+      { name: "Registrations", path: "/admin/office-spaces/registrations" },
+      { name: "Ingest Data", path: "/admin/office-space-ingest" },
+    ],
+  },
+  {
     icon: <PieChartIcon />,
     name: "Forum Moderation",
     path: "/admin/forum-moderation",
@@ -244,17 +256,6 @@ const navItems: NavItem[] = [
     name: "Indexing Logs",
     path: "/admin/indexing-logs",
     isAccessible: true,
-  },
-  {
-    icon: <BoxIcon />,
-    name: "Office Spaces",
-    isAccessible: true,
-    subItems: [
-      { name: "All Listings", path: "/admin/office-spaces" },
-      { name: "Inquiries", path: "/admin/office-spaces/inquiries" },
-      { name: "Landlords", path: "/admin/office-spaces/landlords" },
-      { name: "Ingest Data", path: "/admin/office-space-ingest" },
-    ],
   },
 ];
 

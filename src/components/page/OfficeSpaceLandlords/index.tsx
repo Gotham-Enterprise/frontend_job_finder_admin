@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import {
   AlertTriangle,
   Building2,
@@ -15,6 +16,7 @@ import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import ErrorState from "@/components/common/ErrorState";
 import {
   useLandlords,
+  useLandlordSummary,
   useToggleLandlordInternal,
 } from "@/services/hooks/useOfficeSpaceLandlords";
 import {
@@ -29,7 +31,36 @@ const DEFAULT_FILTERS: OfficeSpaceLandlordFilters = {
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
+const formatDate = (value?: string | null) =>
+  value
+    ? new Date(value).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : "—";
+
+const daysLeft = (value?: string | null) =>
+  value ? Math.ceil((new Date(value).getTime() - Date.now()) / 86400000) : null;
+
+const SummaryCard: React.FC<{ label: string; value?: number; hint?: string }> = ({
+  label,
+  value,
+  hint,
+}) => (
+  <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+    <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
+    <p className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">
+      {value?.toLocaleString() ?? "—"}
+    </p>
+    {hint && <p className="mt-0.5 text-xs text-gray-400">{hint}</p>}
+  </div>
+);
+
 const LandlordListings: React.FC = () => {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const { data: summaryData } = useLandlordSummary();
+  const summary = summaryData?.data;
   const [filters, setFilters] = useState<OfficeSpaceLandlordFilters>(
     DEFAULT_FILTERS
   );
@@ -75,6 +106,33 @@ const LandlordListings: React.FC = () => {
   const landlords = data?.data ?? [];
 
   return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <SummaryCard label="Total landlords" value={summary?.totalLandlords} />
+        <SummaryCard
+          label="Current landlords"
+          value={summary?.currentLandlords}
+          hint="Active paid post or Gotham-managed"
+        />
+        <SummaryCard label="Total postings" value={summary?.totalPostings} />
+        <SummaryCard
+          label="Active paid postings"
+          value={summary?.activePaidPostings}
+        />
+        <SummaryCard
+          label="Ending in 7 days"
+          value={summary?.expiringIn7Days}
+        />
+        <SummaryCard
+          label="Ending in 30 days"
+          value={summary?.expiringIn30Days}
+        />
+        <SummaryCard label="Expired postings" value={summary?.expiredPostings} />
+        <SummaryCard
+          label="Gotham-managed"
+          value={summary?.internalLandlords}
+        />
+      </div>
     <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="flex flex-wrap items-center gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-800">
         <div>
@@ -130,13 +188,14 @@ const LandlordListings: React.FC = () => {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-blue-500" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-primary" />
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                <th className="w-10 px-3 py-3" />
                 <th className="px-6 py-3 font-medium">Business</th>
                 <th className="px-6 py-3 font-medium">Contact</th>
                 <th className="px-6 py-3 font-medium">Location</th>
@@ -146,10 +205,25 @@ const LandlordListings: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {landlords.map((landlord) => (
-                <tr
-                  key={landlord.id}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                >
+                <React.Fragment key={landlord.id}>
+                <tr className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <td className="px-3 py-4">
+                    <button
+                      type="button"
+                      aria-label="Toggle postings"
+                      aria-expanded={expanded === landlord.id}
+                      onClick={() =>
+                        setExpanded(expanded === landlord.id ? null : landlord.id)
+                      }
+                      className="rounded-md p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${
+                          expanded === landlord.id ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                  </td>
                   <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">
                     {landlord.businessName || "—"}
                   </td>
@@ -187,12 +261,72 @@ const LandlordListings: React.FC = () => {
                     </span>
                   </td>
                 </tr>
+                {expanded === landlord.id && (
+                  <tr className="bg-gray-50/60 dark:bg-gray-900/40">
+                    <td colSpan={6} className="px-6 py-4">
+                      {(landlord.listings ?? []).length === 0 ? (
+                        <p className="text-sm text-gray-500">No postings yet.</p>
+                      ) : (
+                        <table className="w-full text-left text-xs">
+                          <thead>
+                            <tr className="text-gray-500">
+                              <th className="py-2 pr-4 font-medium">Posting</th>
+                              <th className="py-2 pr-4 font-medium">Location</th>
+                              <th className="py-2 pr-4 font-medium">Listing status</th>
+                              <th className="py-2 pr-4 font-medium">Plan status</th>
+                              <th className="py-2 pr-4 font-medium">Purchased</th>
+                              <th className="py-2 pr-4 font-medium">Ends</th>
+                              <th className="py-2 font-medium">Price</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                            {landlord.listings!.map((l) => {
+                              const sub = l.propertySubscription;
+                              const left = daysLeft(sub?.currentPeriodEnd);
+                              return (
+                                <tr key={l.id} className="text-gray-700 dark:text-gray-300">
+                                  <td className="py-2 pr-4 font-medium">{l.title}</td>
+                                  <td className="py-2 pr-4">
+                                    {[l.city, l.state].filter(Boolean).join(", ")}
+                                  </td>
+                                  <td className="py-2 pr-4">
+                                    {l.status}
+                                    {l.isPublished ? " · Published" : ""}
+                                  </td>
+                                  <td className="py-2 pr-4">
+                                    {sub?.status ??
+                                      (landlord.isInternal ? "Gotham-managed" : "No plan")}
+                                  </td>
+                                  <td className="py-2 pr-4">{formatDate(sub?.createdAt)}</td>
+                                  <td className="py-2 pr-4">
+                                    {formatDate(sub?.currentPeriodEnd)}
+                                    {left !== null && (
+                                      <span className="ml-1 text-gray-400">
+                                        {left >= 0 ? `(${left}d left)` : "(ended)"}
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="py-2">
+                                    {sub
+                                      ? `$${(sub.priceInCents / 100).toFixed(2)}/${sub.interval.toLowerCase()}`
+                                      : "—"}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      )}
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               ))}
 
               {!isLoading && landlords.length === 0 && (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-6 py-12 text-center text-gray-500 dark:text-gray-400"
                   >
                     No landlords found.
@@ -326,6 +460,7 @@ const LandlordListings: React.FC = () => {
           </div>
         </div>
       </Modal>
+    </div>
     </div>
   );
 };
