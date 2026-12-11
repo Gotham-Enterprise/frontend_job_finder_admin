@@ -63,6 +63,16 @@ export interface Supervisor {
   /** Post-nominal letters displayed after the full name, e.g. "Ph.D., NCC, LPC-S (AL)" */
   professionalCredentials: string | null;
   yearsOfExperience: string | null;
+  /** Listed fee: type (e.g. "MONTHLY") and amount in dollars. */
+  supervisionFeeType?: string | null;
+  supervisionFeeAmount?: number | null;
+  /** Physician offerings beyond the primary type, e.g. ["Supervising Physician"]. */
+  offerings?: string[];
+  boardCertificationCount?: number;
+  /** In-app payout account: none, onboarding not finished, or ready to receive payments. */
+  payoutStatus?: "none" | "pending" | "ready";
+  /** Medical Directors list only: clients with an accepted or active hire. */
+  activeClientCount?: number;
   createdAt: string;
   /** Email confirmation status; used to gate the "Resend verification email" action. */
   emailVerified: boolean;
@@ -101,6 +111,10 @@ export interface SupervisorFilters {
   verificationStatus?: VerificationStatus | "";
   /** Filter by the supervisor's primary type (e.g. "Medical Director"). */
   supervisorType?: string;
+  /** Comma-separated primary types to leave out. */
+  excludeSupervisorType?: string;
+  /** Which admin list: Supervisors (everyone but Medical Directors and Preceptors), Medical Directors, or Preceptors. */
+  group?: "supervisors" | "medicalDirectors" | "preceptors";
   subscriptionType?: SupervisorSubscriptionType | "";
   /** Inclusive YYYY-MM-DD bounds on the active subscription's currentPeriodStart / currentPeriodEnd. */
   subscriptionStartFrom?: string;
@@ -199,6 +213,8 @@ export interface SupervisorProfile {
   patientPopulation: string[];
   supervisionFormat: string | null;
   availability: string | null;
+  /** "Hours Available Weekly" range code (5_10 | 11_20 | 21_30 | 31_PLUS); null for Medical Directors / not yet set. */
+  weeklyHoursAvailable?: string | null;
   acceptingSupervisees: boolean;
   describeYourself: string | null;
   licenseUrl: string | null;
@@ -355,6 +371,7 @@ export interface SupervisorUpdatePayload {
   certification?: string[];
   supervisionFormat?: string;
   availability?: string;
+  weeklyHoursAvailable?: string;
   professionalSummary?: string;
   describeYourself?: string;
   acceptingSupervisees?: boolean;

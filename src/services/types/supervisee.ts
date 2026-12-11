@@ -33,6 +33,9 @@ export interface Supervisee {
   budgetRangeEnd: number | null;
   superviseeOccupation: string | null;
   superviseeSpecialty: string | null;
+  /** Preceptee (student) program details; null for regular supervisees. */
+  schoolName?: string | null;
+  degreeProgram?: string | null;
   /** Whether the supervisee's profile is hidden from public listings; drives the Hide/Show action. */
   hideProfile: boolean;
   createdAt: string;
@@ -40,11 +43,15 @@ export interface Supervisee {
 
 export type SuperviseeSortBy = "fullName" | "state" | "hideProfile" | "createdAt";
 
+/** "preceptee" = students whose need is a Preceptor; "supervisee" = everyone else. */
+export type SuperviseeNeedType = "preceptee" | "supervisee";
+
 export interface SuperviseeFilters {
   page?: number;
   limit?: number;
   keyword?: string;
   emailVerified?: EmailVerifiedFilter;
+  needType?: SuperviseeNeedType;
   sortBy?: SuperviseeSortBy;
   sortOrder?: "asc" | "desc";
 }
@@ -103,6 +110,14 @@ export interface SuperviseeProfile {
   mdIdealDescription?: string | null;
   /** Optional self introduction (separate from idealSupervisor) */
   introduction?: string | null;
+  /** Preceptee (student) details — set only when typeOfSupervisorNeeded includes
+   *  "Preceptor"; students hold no license, so title/licensureState stay null. */
+  schoolName?: string | null;
+  degreeProgram?: string | null;
+  expectedGraduation?: string | null;
+  clinicalHoursRequired?: number | null;
+  rotationStartDate?: string | null;
+  rotationEndDate?: string | null;
   completedCount: number;
   leftCount: number;
   createdAt: string;
@@ -192,6 +207,13 @@ export interface SuperviseeUpdatePayload {
   mdMonthlyBudget?: number;
   mdIdealDescription?: string;
   introduction?: string;
+  /** Preceptee (student) details — only accepted alongside a "Preceptor" need. */
+  schoolName?: string;
+  degreeProgram?: string;
+  expectedGraduation?: string;
+  clinicalHoursRequired?: number;
+  rotationStartDate?: string;
+  rotationEndDate?: string;
   uploadProfilePhoto?: File;
 }
 
