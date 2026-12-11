@@ -211,6 +211,37 @@ export interface OfficeSpaceLandlord {
     lastName: string;
   } | null;
   _count: { listings: number };
+  listings?: OfficeSpaceLandlordPosting[];
+}
+
+export interface OfficeSpaceLandlordPosting {
+  id: string;
+  title: string;
+  city: string;
+  state: string;
+  status: string;
+  isPublished: boolean;
+  propertySubscription: {
+    status: string;
+    priceInCents: number;
+    interval: string;
+    createdAt: string;
+    currentPeriodStart: string | null;
+    currentPeriodEnd: string | null;
+    nextPaymentDate: string | null;
+    cancelledAt: string | null;
+  } | null;
+}
+
+export interface OfficeSpaceLandlordSummary {
+  totalLandlords: number;
+  currentLandlords: number;
+  internalLandlords: number;
+  totalPostings: number;
+  activePaidPostings: number;
+  expiringIn7Days: number;
+  expiringIn30Days: number;
+  expiredPostings: number;
 }
 
 export interface OfficeSpaceLandlordFilters {

@@ -19,6 +19,14 @@ export const useLandlords = (filters: OfficeSpaceLandlordFilters) => {
   });
 };
 
+export const useLandlordSummary = () => {
+  return useQuery({
+    queryKey: [...officeSpaceLandlordsQueryKeys.all, "summary"],
+    queryFn: () => officeSpaceLandlordsApi.getSummary(),
+    staleTime: 0,
+  });
+};
+
 export const useToggleLandlordInternal = () => {
   const queryClient = useQueryClient();
   return useMutation({
