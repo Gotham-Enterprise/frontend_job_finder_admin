@@ -50,6 +50,8 @@ export default function CreateUserPage() {
         'jobs': 'Jobs',
         'unlockRequest': 'Unlock Requests',
         'affiliates': 'Affiliates',
+        // Row created by the backend's `npm run seed:billingCodesPermission`
+        'billingCodes': 'Billing Codes',
       };
       
       Object.keys(userData.permissions).forEach(permissionKey => {
