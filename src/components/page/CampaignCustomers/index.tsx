@@ -48,7 +48,7 @@ export default function CampaignCustomers() {
         { label: "Registrations", value: num(stats.registrations.total), note: `${num(stats.registrations.selfServe)} self-serve · ${num(stats.registrations.customPackage)} custom package` },
         { label: "Last 7 / 30 Days", value: `${stats.registrations.lastSevenDays} / ${stats.registrations.lastThirtyDays}`, note: "New registrations" },
         { label: "Paid Subscriptions", value: num(stats.paid.total), note: `${num(stats.paid.selfServe)} self-serve · ${num(stats.paid.customPackage)} custom package` },
-        { label: "Active Now", value: num(stats.byStatus.ACTIVE ?? 0), note: `${num((stats.byStatus.CANCELLING ?? 0) + (stats.byStatus.PAYMENT_FAILED ?? 0))} cancelling or failing` },
+        { label: "Active Now", value: num(stats.byStatus.ACTIVE ?? 0), note: `${num((stats.byStatus.CANCELLING ?? 0) + (stats.byStatus.PAYMENT_FAILED ?? 0))} cancelled or failing` },
         { label: `Sent, Last ${range} Days`, value: sent ? `${num(sent.totals.emails)} / ${num(sent.totals.sms)}` : "–", note: "Emails / SMS" },
       ]
     : [];
