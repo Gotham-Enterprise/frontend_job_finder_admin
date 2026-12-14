@@ -79,7 +79,7 @@ const CodeDrawer: React.FC<CodeDrawerProps> = ({ code, cptMode, canEdit, onClose
 
   return (
     <Drawer isOpen onClose={onClose} title={`${code.typeLabel} ${code.code}`} width="lg">
-      <div className="space-y-6 p-1">
+      <div className="space-y-6 px-6 py-5">
         <section className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded-full bg-gray-100 px-2 py-1 text-gray-700 dark:bg-gray-800 dark:text-gray-300">{code.system}</span>
