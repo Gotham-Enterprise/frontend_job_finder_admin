@@ -140,7 +140,7 @@ export default function PrepareCampaign({ id }: { id: string }) {
 
   const filteredOccupations = useMemo(() => {
     const term = occupationSearch.trim().toLowerCase();
-    return (occupations ?? []).filter((o) => !term || o.name.toLowerCase().includes(term));
+    return (occupations ?? []).filter((o) => !term || o.name.toLowerCase().includes(term)).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
   }, [occupations, occupationSearch]);
 
   if (isLoading || !form) {
