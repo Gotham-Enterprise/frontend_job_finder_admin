@@ -10,7 +10,7 @@ export type ManagedStatus =
   | "SCHEDULED"
   | "ACTIVE"
   | "COMPLETED";
-export type ManagedTab = "ALL" | "TO_PREPARE" | "AWAITING_APPROVAL" | "AWAITING_DETAILS" | "LIVE";
+export type ManagedTab = "ALL" | "TO_PREPARE" | "AWAITING_APPROVAL" | "LIVE";
 export type ManagedChannel = "EMAIL" | "SMS";
 
 /** What a launched campaign achieved. Opens are email only (a text has no open). */

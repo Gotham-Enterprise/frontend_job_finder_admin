@@ -12,7 +12,6 @@ const PAGE_SIZE = 15;
 const TABS: { id: ManagedTab; label: string }[] = [
   { id: "TO_PREPARE", label: "To Prepare" },
   { id: "AWAITING_APPROVAL", label: "Awaiting Approval" },
-  { id: "AWAITING_DETAILS", label: "Awaiting Details" },
   { id: "LIVE", label: "Live & Completed" },
   { id: "ALL", label: "All" },
 ];
