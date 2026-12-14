@@ -4,6 +4,7 @@ import Input from "../../../ui/input/Input";
 import { SupervisorFiltersProps } from "@/services/types/SupervisorTypes";
 import { SubscriptionDateFilterKey } from "@/services/types/supervisor";
 import { EMAIL_VERIFIED_FILTER_OPTIONS } from "@/services/types/emailVerifiedFilter";
+import SignupSourceFilter from "@/components/common/SignupSourceFilter";
 
 const SUBSCRIPTION_DATE_RANGES: Array<{
   label: string;
@@ -137,6 +138,11 @@ const SupervisorFilters: React.FC<SupervisorFiltersProps> = ({
           Clear email verified filter
         </button>
       )}
+
+      <SignupSourceFilter
+        value={filters.source}
+        onChange={(source) => onFilterChange("source", source)}
+      />
 
       {SUBSCRIPTION_DATE_RANGES.map(({ label, from, to }) => (
         <div key={label}>

@@ -73,6 +73,8 @@ export interface Supervisor {
   payoutStatus?: "none" | "pending" | "ready";
   /** Medical Directors list only: clients with an accepted or active hire. */
   activeClientCount?: number;
+  /** Where the account signed up from, e.g. "Google Ads", "Direct" or "Not tracked". */
+  source: string;
   createdAt: string;
   /** Email confirmation status; used to gate the "Resend verification email" action. */
   emailVerified: boolean;
@@ -122,6 +124,7 @@ export interface SupervisorFilters {
   subscriptionEndFrom?: string;
   subscriptionEndTo?: string;
   emailVerified?: EmailVerifiedFilter;
+  source?: string;
   sortBy?: SupervisorSortBy;
   sortOrder?: "asc" | "desc";
 }
