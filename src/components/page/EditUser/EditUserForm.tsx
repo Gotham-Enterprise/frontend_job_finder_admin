@@ -316,6 +316,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
       'medicalLibrary',
       'unlockRequest',
       'affiliates',
+      'billingCodes',
     ];
 
     // Get all available modules from various sources
@@ -345,6 +346,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
           Jobs: 'jobs',
           'Medical Library': 'medicalLibrary',
           'Unlock Requests': 'unlockRequest',
+          'Billing Codes': 'billingCodes',
         };
 
         const mappedKey = keyMap[moduleKey] || moduleKey.toLowerCase().replace(/\s+/g, '');

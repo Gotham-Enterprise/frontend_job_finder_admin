@@ -65,6 +65,8 @@ export default function EditUserPage() {
         'jobs': 'Jobs',
         'unlockRequest': 'Unlock Requests',
         'affiliates': 'Affiliates',
+        // Row created by the backend's `npm run seed:billingCodesPermission`
+        'billingCodes': 'Billing Codes',
       };
 
       // Non-standard modules (e.g. "Unlock Requests") must be sent back with
@@ -83,6 +85,7 @@ export default function EditUserPage() {
         'Medical Library': 'medicalLibrary',
         'Unlock Requests': 'unlockRequest',
         'Affiliates': 'affiliates',
+        'Billing Codes': 'billingCodes',
       };
       const formKeyToExistingApiName: { [key: string]: string } = {};
       Object.keys(selectedUser.access || {}).forEach(apiName => {
