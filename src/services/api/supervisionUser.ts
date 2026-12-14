@@ -1,8 +1,13 @@
 import { BulkActionResponse } from "../types/bulkAction";
-import { apiPatch, apiPost } from "./apiUtils";
+import { apiGet, apiPatch, apiPost } from "./apiUtils";
 
 /** Admin actions shared by supervisors and supervisees (both are supervision users). */
 export const supervisionUserApi = {
+  /** Every signup source an account can be filtered by, e.g. "Google Ads" or "Direct". */
+  async getSignupSources(): Promise<{ success: boolean; data: string[] }> {
+    return apiGet<{ success: boolean; data: string[] }>("/api/supervision/admin/signup-sources");
+  },
+
   /** Resend verification emails to several supervision users; each id succeeds or fails on its own. */
   async bulkResendVerificationEmail(ids: string[]): Promise<BulkActionResponse> {
     return apiPost<BulkActionResponse>(
