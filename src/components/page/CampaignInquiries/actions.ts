@@ -37,3 +37,10 @@ export function creditsWanted(message: string | null) {
   const amount = (unit: string) => new RegExp(`([\\d,]+) ${unit}\\b`).exec(line)?.[1].replace(/,/g, "") ?? "";
   return { email: amount("email"), sms: amount("SMS") };
 }
+
+/** The channel(s) a request is about: what was saved, or (older customer requests) what the credits line asks for. */
+export function campaignTypeOf(row: { campaignType: "text" | "email" | "email-text" | null; message?: string | null; notes?: string | null }) {
+  if (row.campaignType) return row.campaignType;
+  const { email, sms } = creditsWanted(row.message ?? row.notes ?? null);
+  return email && sms ? "email-text" : sms ? "text" : email ? "email" : null;
+}

@@ -104,6 +104,7 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "Custom Package Campaigns", path: "/admin/campaigns/managed", badgeType: "campaignsToPrepare" },
       { name: "Inquiries", path: "/admin/campaigns/inquiries", badgeType: "inquiries" },
+      { name: "Customers", path: "/admin/campaigns/customers" },
       { name: "Self-Serve Plans", path: "/admin/campaigns/plans" },
       { name: "Coupons", path: "/admin/campaigns/coupons" },
       // Hidden while CAMPAIGN_MODERATION_FAIL_OPEN is true on the backend (nothing is held for review). Set NEXT_PUBLIC_SHOW_CAMPAIGN_FLAGS=true to show it again.

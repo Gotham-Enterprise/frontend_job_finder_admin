@@ -153,7 +153,7 @@ export default function InquiryDetailPanel({ inquiry, onClose }: Props) {
             {/* A customer asking from their account does not fill in the lead form, so these would only read as blanks. */}
             {(!customer || inquiry.campaignType) && <Field label="Campaign">{inquiry.campaignType ? CAMPAIGN_TYPE_LABELS[inquiry.campaignType] : "Not Chosen"}</Field>}
             {(!customer || inquiry.companySize) && <Field label="Company Size">{inquiry.companySize ? `${inquiry.companySize} employees` : null}</Field>}
-            {inquiry.estimatedMonthlyBudget && <Field label="Estimated Monthly Budget">{inquiry.estimatedMonthlyBudget}</Field>}
+            {inquiry.estimatedMonthlyBudget && <Field label={inquiry.source === "IN_APP" ? "Estimated Budget" : "Estimated Monthly Budget"}>{inquiry.source === "IN_APP" ? inquiry.estimatedMonthlyBudget.replace(" a month", " one time") : inquiry.estimatedMonthlyBudget}</Field>}
             {inquiry.packageDuration && <Field label="Package Duration">{PACKAGE_DURATION_LABELS[inquiry.packageDuration] ?? inquiry.packageDuration}</Field>}
             {inquiry.estimatedAudienceSize && <Field label="Estimated Audience">{inquiry.estimatedAudienceSize}</Field>}
             {inquiry.howDidYouHear && <Field label="Heard About Us">{HEARD_ABOUT_LABELS[inquiry.howDidYouHear] ?? inquiry.howDidYouHear}</Field>}

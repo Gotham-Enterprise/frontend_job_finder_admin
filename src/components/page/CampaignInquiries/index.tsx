@@ -11,7 +11,7 @@ import {
 } from "@/services/api/campaignInquiries";
 import { useCampaignInquiries, useCampaignInquiryStats } from "@/services/hooks/useCampaignInquiries";
 import InquiryDetailPanel from "./InquiryDetailPanel";
-import { queryType } from "./actions";
+import { campaignTypeOf, queryType } from "./actions";
 import { CAMPAIGN_TYPE_LABELS, STATUS_DOTS, STATUS_LABELS, STATUS_STYLES, callIsLive, callStatusLabel, formatCallTime, formatDateTime } from "./labels";
 
 const PAGE_SIZE = 15;
@@ -194,7 +194,7 @@ export default function CampaignInquiries() {
               <table className="w-full">
                 <thead className="bg-gray-50 dark:bg-gray-900/50">
                   <tr>
-                    {["Reference", "Query Type", "Contact", "Campaign", "Company Size", "Monthly Budget", "Status", "Owner", "Call", "Received"].map((heading) => (
+                    {["Reference", "Query Type", "Contact", "Campaign", "Company Size", "Budget", "Status", "Owner", "Call", "Received"].map((heading) => (
                       <th key={heading} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{heading}</th>
                     ))}
                   </tr>
@@ -212,10 +212,10 @@ export default function CampaignInquiries() {
                         <div className="text-xs text-gray-400">{row.email}</div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-                        {row.campaignType ? CAMPAIGN_TYPE_LABELS[row.campaignType] : <span className="text-gray-400">{row.source === "IN_APP" ? "–" : "Not Chosen"}</span>}
+                        {campaignTypeOf(row) ? CAMPAIGN_TYPE_LABELS[campaignTypeOf(row)!] : <span className="text-gray-400">{row.source === "IN_APP" ? "–" : "Not Chosen"}</span>}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.companySize ? `${row.companySize} employees` : row.estimatedAudienceSize ?? <span className="text-gray-400">–</span>}</td>
-                      <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.estimatedMonthlyBudget ?? <span className="text-gray-400">–</span>}</td>
+                      <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">{row.estimatedMonthlyBudget ? (row.source === "IN_APP" ? row.estimatedMonthlyBudget.replace(" a month", " one time") : row.estimatedMonthlyBudget) : <span className="text-gray-400">–</span>}</td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLES[row.status]}`}>{STATUS_LABELS[row.status]}</span>
                         {row.notifyError && <span title={row.notifyError} className="ml-2 text-xs text-red-600">Email Issue</span>}

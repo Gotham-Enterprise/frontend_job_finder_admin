@@ -25,9 +25,9 @@ export const STATUS_DOTS: Record<InquiryStatus, string> = {
 };
 
 export const CAMPAIGN_TYPE_LABELS: Record<InquiryCampaignType, string> = {
-  text: "Text (SMS)",
+  text: "SMS",
   email: "Email",
-  "email-text": "SMS + Email",
+  "email-text": "Email + SMS",
 };
 
 export const ORGANIZATION_LABELS: Record<string, string> = {
