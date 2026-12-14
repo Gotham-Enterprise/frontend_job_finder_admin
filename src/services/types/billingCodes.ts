@@ -109,6 +109,8 @@ export interface AdminBillingCodeFilters {
   status?: "active" | "ended" | "";
   hidden?: boolean;
   curated?: boolean;
+  /** with = has any description; without = bare code numbers (e.g. CPT from the fee schedule) */
+  text?: "with" | "without" | "";
   page?: number;
   limit?: number;
 }

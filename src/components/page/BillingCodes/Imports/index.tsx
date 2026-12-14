@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { CalendarClock, ExternalLink, Upload } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import Pagination from "@/components/tables/Pagination";
-import { usePermissionStore } from "@/hooks/usePermissionStore";
+import { useBillingCodesPermissions } from "@/hooks/useBillingCodesPermissions";
 import {
   useActiveBillingReleases,
   useBillingReleases,
@@ -29,17 +29,29 @@ const SourceCard: React.FC<{
         <h3 className="text-base font-semibold text-gray-900 dark:text-white">{guide.label}</h3>
         <p className="text-xs text-gray-500 dark:text-gray-400">{guide.short}</p>
       </div>
-      {active ? <StatusBadge status={active.status} /> : latest ? <StatusBadge status="COMPLETED" /> : null}
+      {guide.paused ? (
+        <span className="rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+          Paused
+        </span>
+      ) : active ? (
+        <StatusBadge status={active.status} />
+      ) : latest ? (
+        <StatusBadge status="COMPLETED" />
+      ) : null}
     </div>
 
     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
       <dt className="text-gray-500 dark:text-gray-400">Current release</dt>
-      <dd className="font-medium text-gray-900 dark:text-gray-100">{latest ? latest.releaseLabel : "Not imported yet"}</dd>
+      <dd className="font-medium text-gray-900 dark:text-gray-100">
+        {latest ? latest.releaseLabel : "Not imported yet"}
+      </dd>
       <dt className="text-gray-500 dark:text-gray-400">Effective from</dt>
       <dd className="text-gray-700 dark:text-gray-300">{formatDate(latest?.effectiveFrom)}</dd>
       <dt className="text-gray-500 dark:text-gray-400">Imported</dt>
       <dd className="text-gray-700 dark:text-gray-300">
-        {latest ? `${formatDateTime(latest.finishedAt)}${latest.triggeredByUser ? ` by ${latest.triggeredByUser.username || latest.triggeredByUser.email}` : ""}` : "—"}
+        {latest
+          ? `${formatDateTime(latest.finishedAt)}${latest.triggeredByUser ? ` by ${latest.triggeredByUser.username || latest.triggeredByUser.email}` : ""}`
+          : "—"}
       </dd>
       <dt className="text-gray-500 dark:text-gray-400">Rows</dt>
       <dd className="text-gray-700 dark:text-gray-300">{latest ? latest.totalRows.toLocaleString() : "—"}</dd>
@@ -48,14 +60,21 @@ const SourceCard: React.FC<{
     {active && (
       <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 dark:border-blue-500/30 dark:bg-blue-500/10">
         <p className="text-xs font-medium text-blue-900 dark:text-blue-200">Importing {active.releaseLabel}…</p>
-        <div className="mt-1"><ProgressBar release={active} /></div>
+        <div className="mt-1">
+          <ProgressBar release={active} />
+        </div>
       </div>
     )}
 
     <div className="mt-4 space-y-2 rounded-xl bg-gray-50 p-3 text-xs text-gray-600 dark:bg-gray-900/40 dark:text-gray-400">
       <p>
         <span className="font-medium text-gray-800 dark:text-gray-200">Download:</span>{" "}
-        <a href={guide.downloadUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400">
+        <a
+          href={guide.downloadUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 text-blue-600 hover:underline dark:text-blue-400"
+        >
           {guide.downloadLabel}
           <ExternalLink className="h-3 w-3" />
         </a>
@@ -75,18 +94,32 @@ const SourceCard: React.FC<{
     </div>
 
     <div className="mt-auto pt-4">
-      <Button onClick={onImport} disabled={!canImport || Boolean(active)} className="w-full">
-        <Upload className="h-4 w-4" />
-        {active ? "Import in progress…" : latest ? "Import new release" : "Import first release"}
-      </Button>
-      {!canImport && <p className="mt-2 text-xs text-gray-400">You need the Billing Codes add or edit permission to import.</p>}
+      {guide.paused ? (
+        <>
+          <Button disabled className="w-full">
+            <Upload className="h-4 w-4" />
+            Import paused
+          </Button>
+          <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{guide.paused}</p>
+        </>
+      ) : (
+        <>
+          <Button onClick={onImport} disabled={!canImport || Boolean(active)} className="w-full">
+            <Upload className="h-4 w-4" />
+            {active ? "Import in progress…" : latest ? "Import new release" : "Import first release"}
+          </Button>
+          {!canImport && (
+            <p className="mt-2 text-xs text-gray-400">You need the Billing Codes add or edit permission to import.</p>
+          )}
+        </>
+      )}
     </div>
   </div>
 );
 
 const BillingCodeDataSources: React.FC = () => {
-  const { hasPermission } = usePermissionStore();
-  const canImport = hasPermission("billingCodes", "add") || hasPermission("billingCodes", "edit");
+  const { canCreate, canUpdate } = useBillingCodesPermissions();
+  const canImport = canCreate || canUpdate;
   const [importSource, setImportSource] = useState<SourceGuide | null>(null);
   const [page, setPage] = useState(1);
   const [sourceFilter, setSourceFilter] = useState<BillingCodeSourceType | "">("");
@@ -106,7 +139,9 @@ const BillingCodeDataSources: React.FC = () => {
     if (finished) invalidateAll();
   }, [active, invalidateAll]);
 
-  const activeBySource = Object.fromEntries(active.map((r) => [r.sourceType, r])) as Partial<Record<string, BillingCodeRelease>>;
+  const activeBySource = Object.fromEntries(active.map((r) => [r.sourceType, r])) as Partial<
+    Record<string, BillingCodeRelease>
+  >;
   const releases = history?.data || [];
   const totalPages = history?.metaData?.totalPages || 1;
 
@@ -115,7 +150,8 @@ const BillingCodeDataSources: React.FC = () => {
       <div>
         <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Billing Codes — Data Sources</h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Upload the CMS files as downloaded. Every upload previews first; codes missing from a newer release are marked ended, never deleted.
+          Upload the CMS files as downloaded. Every upload previews first; codes missing from a newer release are marked
+          ended, never deleted.
         </p>
       </div>
 
@@ -162,7 +198,10 @@ const BillingCodeDataSources: React.FC = () => {
         {totalPages > 1 && <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />}
       </div>
 
-      <ImportModal source={importSource} onClose={() => setImportSource(null)} />
+      {/* Mounted only while open and keyed by source, so every open starts with no files, label or preview. */}
+      {importSource && (
+        <ImportModal key={importSource.value} source={importSource} onClose={() => setImportSource(null)} />
+      )}
     </div>
   );
 };

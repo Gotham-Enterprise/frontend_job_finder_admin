@@ -11,6 +11,8 @@ export interface SourceGuide {
   labelExample: string;
   labelHint: string;
   instructions: string[];
+  /** Shown on the card instead of the Import button while imports for this source are switched off */
+  paused?: string;
 }
 
 /**
@@ -53,18 +55,23 @@ export const SOURCE_GUIDES: SourceGuide[] = [
   },
   {
     value: "PFS",
-    label: "Medicare fee schedule",
+    label: "Medicare Fee Schedule",
+    // Keep in step with PAUSED_SOURCE_TYPES in the backend import service.
+    paused:
+      "Paused for now. Medicare rates only matter once CPT wording is licensed or reviewed; until then the codes this file adds are not shown anywhere.",
     short: "RVUs and Medicare amounts",
     downloadUrl: "https://pfs.data.cms.gov",
-    downloadLabel: "pfs.data.cms.gov data downloads",
-    files: "Two CSVs for the same year: indicators and localities",
+    downloadLabel: "CMS Physician Fee Schedule data (pfs.data.cms.gov)",
+    files: 'Two CSVs for the same year: "Indicators for <year>" and "Localities for <year>"',
     schedule: "Yearly in January, occasional mid-year correction",
     labelExample: "2026",
     labelHint: "The fee schedule year, e.g. 2026",
     instructions: [
-      "Upload both CSVs together, or one ZIP holding both.",
-      "The import refuses two files from different years.",
-      "CPT descriptor text is never read from this file; only code numbers, RVUs and the conversion factor.",
+      'On the site, search for "Indicators for 2026" and download its CSV (file name starts with indicators2026, e.g. indicators2026-09-01.csv).',
+      'Search for "Localities for 2026" and download its CSV (e.g. localities2026-01-01-2026.csv).',
+      "Upload both CSVs together, or one ZIP holding both. One file alone is refused.",
+      "If CMS posted a corrected Indicators file mid-year, use the newest one and import it as the same year.",
+      "CPT descriptor text is never read from these files; only code numbers, RVUs and the conversion factor.",
     ],
   },
 ];

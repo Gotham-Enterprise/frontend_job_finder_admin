@@ -5,7 +5,7 @@ import { Settings, Star, EyeOff } from "lucide-react";
 import Button from "@/components/ui/button/Button";
 import Pagination from "@/components/tables/Pagination";
 import ErrorState from "@/components/common/ErrorState";
-import { usePermissionStore } from "@/hooks/usePermissionStore";
+import { useBillingCodesPermissions } from "@/hooks/useBillingCodesPermissions";
 import { useAdminBillingCodes, useBillingSettings } from "@/services/hooks/useBillingCodes";
 import type { AdminBillingCode, AdminBillingCodeFilters, BillingCodeSystem } from "@/services/types/billingCodes";
 import CodeDrawer from "./CodeDrawer";
@@ -23,8 +23,7 @@ const selectClass =
 const headerCell = "px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400";
 
 const BillingCodesList: React.FC = () => {
-  const { hasPermission } = usePermissionStore();
-  const canEdit = hasPermission("billingCodes", "edit");
+  const { canUpdate: canEdit } = useBillingCodesPermissions();
   const [filters, setFilters] = useState<AdminBillingCodeFilters>({ system: "", q: "", status: "", page: 1, limit: 25 });
   const [searchInput, setSearchInput] = useState("");
   const [selected, setSelected] = useState<AdminBillingCode | null>(null);
@@ -94,6 +93,16 @@ const BillingCodesList: React.FC = () => {
               <option value="active">Active only</option>
               <option value="ended">Ended only</option>
             </select>
+            <select
+              value={filters.text || ""}
+              onChange={(e) => set({ text: e.target.value as AdminBillingCodeFilters["text"] })}
+              className={selectClass}
+              aria-label="Description text"
+            >
+              <option value="">With or without text</option>
+              <option value="with">With text</option>
+              <option value="without">Without text</option>
+            </select>
             <label className="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-300">
               <input type="checkbox" checked={Boolean(filters.curated)} onChange={(e) => set({ curated: e.target.checked || undefined })} />
               Curated only
@@ -135,7 +144,7 @@ const BillingCodesList: React.FC = () => {
                       <span className="ml-2 text-xs text-gray-500">{c.system}</span>
                     </td>
                     <td className="max-w-md px-6 py-3 text-sm text-gray-700 dark:text-gray-300">
-                      <div className="truncate" title={c.description}>{c.shortTitle || c.description || <span className="italic text-gray-400">no text</span>}</div>
+                      <div className="truncate" title={c.description}>{c.shortTitle || c.description || <span className="italic text-gray-400">{c.system === "CPT" ? "no text (CPT wording not added yet)" : "no text"}</span>}</div>
                       {c.category && <div className="text-xs text-gray-500">{c.category}</div>}
                     </td>
                     <td className="max-w-xs truncate px-6 py-3 text-xs text-gray-500" title={c.section}>

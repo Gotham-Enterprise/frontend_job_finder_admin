@@ -72,6 +72,7 @@ export const billingCodesApi = {
     if (filters.status) q.append("status", filters.status);
     if (filters.hidden) q.append("hidden", "true");
     if (filters.curated) q.append("curated", "true");
+    if (filters.text) q.append("text", filters.text);
     q.append("page", String(filters.page || 1));
     q.append("limit", String(filters.limit || 25));
     return apiGet(`${BASE}/codes?${q.toString()}`);

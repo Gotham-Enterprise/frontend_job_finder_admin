@@ -36,7 +36,7 @@ const SettingsDrawer: React.FC<{ open: boolean; canEdit: boolean; onClose: () =>
 
   return (
     <Drawer isOpen onClose={onClose} title="Public library settings" width="md">
-      <div className="space-y-6 p-1">
+      <div className="space-y-6 px-6 py-5">
         <fieldset className="space-y-2">
           <legend className="text-sm font-semibold text-gray-900 dark:text-white">CPT descriptions</legend>
           {CPT_MODES.map((m) => (

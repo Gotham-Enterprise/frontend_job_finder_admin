@@ -80,6 +80,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
         'unlockRequest',
         'affiliates',
         'campaigns',
+        'billingCodes',
       ];
       const enhancedPermissions = { ...transformedData.permissions };
 
@@ -136,6 +137,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
             'unlockRequest',
             'affiliates',
             'campaigns',
+            'billingCodes',
           ];
 
           standardModules.forEach((module) => {
