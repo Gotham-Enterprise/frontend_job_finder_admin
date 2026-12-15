@@ -935,3 +935,8 @@ span.flatpickr-weekday,
     padding-bottom: 1rem !important;
     @apply text-gray-600 dark:text-gray-400 text-base leading-relaxed;
   }
+/* Days that cannot be picked as a coupon's expiry look unavailable. */
+.coupon-expiry-calendar .flatpickr-day.flatpickr-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
