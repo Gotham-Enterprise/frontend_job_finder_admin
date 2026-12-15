@@ -33,6 +33,7 @@ import {
 import {
   filterSuperviseeOccupationChoices,
   getEligiblePreceptorOccupations,
+  isBehaviorAnalysisPairingAllowed,
   getEligibleSupervisorTypes,
   groupSuperviseeOccupationChoices,
   isMedicalDirectorType,
@@ -232,7 +233,17 @@ export const EditSuperviseeModal: React.FC<EditSuperviseeModalProps> = ({
     const selectedType = supervisorTypesData.find(
       (t) => t.name === formData.typeOfSupervisorNeeded,
     );
-    const all = selectedType?.occupations.map((o) => ({ label: o.name, value: o.name })) ?? [];
+    // Behavior analysis pairing: a BCaBA / RBT may only request a BCBA, and
+    // nobody else may; the backend enforces the same rule on save.
+    const all = (selectedType?.occupations ?? [])
+      .filter((o) =>
+        isBehaviorAnalysisPairingAllowed({
+          supervisorType: formData.typeOfSupervisorNeeded,
+          supervisorOccupation: o.name,
+          superviseeOccupation: eligibilityOccupationName,
+        }),
+      )
+      .map((o) => ({ label: o.name, value: o.name }));
     if (isPreceptee) {
       const allowed = new Set(
         getEligiblePreceptorOccupations(eligibilityOccupationName).map((n) => n.toLowerCase()),
