@@ -1,5 +1,6 @@
 import {
   OfficeSpaceAdminFilters,
+  OfficeSpaceInquiryFilters,
   OfficeSpaceAdminListingsResponse,
   OfficeSpaceAdminDetailResponse,
   OfficeSpaceAdminStatsResponse,
@@ -35,11 +36,28 @@ export const officeSpaceAdminApi = {
 
   async updateListingStatus(
     id: string,
-    status: string
+    status: string,
+    reason?: string,
+    flaggedPhotoIds?: string[]
   ): Promise<OfficeSpaceAdminStatusResponse> {
     return apiPut<OfficeSpaceAdminStatusResponse>(
       `/api/admin/office-spaces/${id}/status`,
-      { status }
+      {
+        status,
+        ...(reason !== undefined ? { reason } : {}),
+        ...(flaggedPhotoIds && flaggedPhotoIds.length > 0 ? { flaggedPhotoIds } : {}),
+      }
+    );
+  },
+
+  async reviewRestoreRequest(
+    id: string,
+    action: "APPROVE" | "REJECT",
+    note?: string
+  ): Promise<OfficeSpaceAdminStatusResponse> {
+    return apiPost<OfficeSpaceAdminStatusResponse>(
+      `/api/admin/office-spaces/${id}/restore-review`,
+      { action, note }
     );
   },
 
@@ -50,12 +68,16 @@ export const officeSpaceAdminApi = {
   },
 
   async getInquiries(
-    page: number = 1,
-    limit: number = 10
+    filters: OfficeSpaceInquiryFilters = {}
   ): Promise<OfficeSpaceAdminInquiriesResponse> {
     const queryParams = new URLSearchParams();
-    queryParams.append("page", page.toString());
-    queryParams.append("limit", limit.toString());
+    queryParams.append("page", String(filters.page ?? 1));
+    queryParams.append("limit", String(filters.limit ?? 10));
+    if (filters.search) queryParams.append("search", filters.search);
+    if (filters.status) queryParams.append("status", filters.status);
+    if (filters.inquiryType) queryParams.append("inquiryType", filters.inquiryType);
+    if (filters.city) queryParams.append("city", filters.city);
+    if (filters.state) queryParams.append("state", filters.state);
     return apiGet<OfficeSpaceAdminInquiriesResponse>(
       `/api/admin/office-spaces/inquiries?${queryParams.toString()}`
     );

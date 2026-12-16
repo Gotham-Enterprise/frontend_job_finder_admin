@@ -10,6 +10,7 @@ const OfficeSpaceListingsHeader: React.FC<OfficeSpaceAdminHeaderProps> = ({
   isLoading,
   searchInput,
   setSearchInput,
+  onSearchKeyDown,
   isFilterOpen,
   setIsFilterOpen,
   onRefetch,
@@ -38,11 +39,7 @@ const OfficeSpaceListingsHeader: React.FC<OfficeSpaceAdminHeaderProps> = ({
               placeholder="Search listings..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  /* search is handled by parent */
-                }
-              }}
+              onKeyDown={onSearchKeyDown}
               className="pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg dark:border-gray-600 dark:bg-gray-800 dark:text-white w-64"
             />
           </div>

@@ -7,11 +7,22 @@ import OfficeSpaceListingsHeader from "./OfficeSpaceListingsHeader";
 import OfficeSpaceListingsTable from "./OfficeSpaceListingsTable";
 import OfficeSpaceListingsPagination from "./OfficeSpaceListingsPagination";
 import OfficeSpaceOptionsConfigModal from "./components/OfficeSpaceOptionsConfigModal";
+import ArchiveReasonModal, { ReasonModalMode } from "./components/ArchiveReasonModal";
+import { useUpdateListingStatus } from "@/services/hooks/useOfficeSpaceAdmin";
+import { ListingStatus, OfficeSpacePhoto } from "@/services/types/officeSpace";
+import { showToast } from "@/services/utils/toast";
 import ErrorState from "@/components/common/ErrorState";
 import { Building2 } from "lucide-react";
 
 const OfficeSpaceListings: React.FC = () => {
   const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<{
+    id: string;
+    title: string;
+    mode: ReasonModalMode;
+    photos?: OfficeSpacePhoto[] | null;
+  } | null>(null);
+  const updateStatusMutation = useUpdateListingStatus();
   const {
     filters,
     searchInput,
@@ -55,6 +66,7 @@ const OfficeSpaceListings: React.FC = () => {
         isLoading={isLoading}
         searchInput={searchInput}
         setSearchInput={setSearchInput}
+        onSearchKeyDown={handleSearchKeyDown}
         isFilterOpen={isFilterOpen}
         setIsFilterOpen={setIsFilterOpen}
         onRefetch={refetch}
@@ -119,7 +131,19 @@ const OfficeSpaceListings: React.FC = () => {
         tableColumns={tableColumns}
         getStatusBadge={getStatusBadge}
         onViewDetails={viewDetails}
-        onStatusChange={handleStatusChange}
+        onStatusChange={(id, status) => {
+          if (status === ListingStatus.ARCHIVED || status === ListingStatus.INAPPROPRIATE) {
+            const target = data?.data?.find((l) => l.id === id);
+            setArchiveTarget({
+              id,
+              title: target?.title || "Listing",
+              mode: status as ReasonModalMode,
+              photos: target?.photos,
+            });
+            return;
+          }
+          handleStatusChange(id, status);
+        }}
       />
 
       <OfficeSpaceListingsPagination
@@ -133,6 +157,41 @@ const OfficeSpaceListings: React.FC = () => {
       <OfficeSpaceOptionsConfigModal
         isOpen={isConfigOpen}
         onClose={() => setIsConfigOpen(false)}
+      />
+
+      <ArchiveReasonModal
+        isOpen={Boolean(archiveTarget)}
+        mode={archiveTarget?.mode}
+        listingTitle={archiveTarget?.title}
+        photos={archiveTarget?.photos}
+        isSubmitting={updateStatusMutation.isPending}
+        onClose={() => setArchiveTarget(null)}
+        onConfirm={async (reason, flaggedPhotoIds) => {
+          if (!archiveTarget) return;
+          const isInappropriate = archiveTarget.mode === "INAPPROPRIATE";
+          try {
+            await updateStatusMutation.mutateAsync({
+              id: archiveTarget.id,
+              status: archiveTarget.mode,
+              reason,
+              flaggedPhotoIds,
+            });
+            setArchiveTarget(null);
+            showToast.success(
+              isInappropriate ? "Marked as Inappropriate" : "Listing Archived",
+              isInappropriate
+                ? "Listing unpublished and landlord notified by Support."
+                : "Listing archived with reason."
+            );
+          } catch {
+            showToast.error(
+              isInappropriate ? "Update Failed" : "Archive Failed",
+              isInappropriate
+                ? "Failed to mark listing as inappropriate"
+                : "Failed to archive listing"
+            );
+          }
+        }}
       />
     </div>
   );

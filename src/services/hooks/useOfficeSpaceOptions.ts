@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { officeSpaceAdminApi } from "../api/officeSpaceAdmin";
+import { officeSpaceQueryKeys } from "./useOfficeSpaceAdmin";
 import { OfficeSpaceOptionPayload } from "../types/officeSpace";
 import { showToast } from "../utils/toast";
 
@@ -49,6 +50,9 @@ export const useUpdateOfficeSpaceSpecialty = () => {
       queryClient.invalidateQueries({
         queryKey: officeSpaceOptionsQueryKeys.specialties,
       });
+      queryClient.invalidateQueries({
+        queryKey: officeSpaceQueryKeys.lists(),
+      });
       showToast.success("Specialty Updated!", "Changes have been saved.");
     },
     onError: (error: any) => {
@@ -65,6 +69,9 @@ export const useDeleteOfficeSpaceSpecialty = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: officeSpaceOptionsQueryKeys.specialties,
+      });
+      queryClient.invalidateQueries({
+        queryKey: officeSpaceQueryKeys.lists(),
       });
       showToast.success("Specialty Deleted!", "The specialty has been deleted.");
     },
@@ -131,6 +138,9 @@ export const useUpdateOfficeSpacePropertyType = () => {
       queryClient.invalidateQueries({
         queryKey: officeSpaceOptionsQueryKeys.propertyTypes,
       });
+      queryClient.invalidateQueries({
+        queryKey: officeSpaceQueryKeys.lists(),
+      });
       showToast.success("Property Type Updated!", "Changes have been saved.");
     },
     onError: (error: any) => {
@@ -147,6 +157,9 @@ export const useDeleteOfficeSpacePropertyType = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: officeSpaceOptionsQueryKeys.propertyTypes,
+      });
+      queryClient.invalidateQueries({
+        queryKey: officeSpaceQueryKeys.lists(),
       });
       showToast.success("Property Type Deleted!", "The property type has been deleted.");
     },

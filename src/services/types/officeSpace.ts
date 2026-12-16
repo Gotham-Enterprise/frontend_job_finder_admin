@@ -6,6 +6,7 @@ export enum ListingStatus {
   PENDING_REVIEW = "PENDING_REVIEW",
   INACTIVE = "INACTIVE",
   ARCHIVED = "ARCHIVED",
+  INAPPROPRIATE = "INAPPROPRIATE",
   RENTED = "RENTED",
 }
 
@@ -81,6 +82,24 @@ export interface OfficeSpaceListing {
   hasWaitingRoom: boolean;
   hasKitchen: boolean;
   hasStorage: boolean;
+  hasAC?: boolean;
+  hasHighSpeedInternet?: boolean;
+  hasConferenceRooms?: boolean;
+  hasRestrooms?: boolean;
+  hasElevator?: boolean;
+  hasSecuritySystem?: boolean;
+  isWheelchairAccessible?: boolean;
+  utilitiesIncluded?: boolean;
+  parkingSpaces?: number | null;
+  isArchived?: boolean;
+  archivedByAdmin?: boolean;
+  archiveReason?: string | null;
+  archivedAt?: string | null;
+  restoreRequestStatus?: "PENDING" | "APPROVED" | "REJECTED" | null;
+  restoreRequestReason?: string | null;
+  restoreRequestedAt?: string | null;
+  restoreReviewedAt?: string | null;
+  restoreReviewNote?: string | null;
   contactName: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
@@ -98,6 +117,22 @@ export interface OfficeSpaceListing {
   landlord: { id: string; businessName: string | null; avatarUrl: string | null } | null;
   createdAt: string;
   updatedAt: string;
+  listing?: {
+    id: string;
+    title: string;
+    city: string;
+    state: string;
+  } | null;
+}
+
+export interface OfficeSpaceInquiryFilters {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  inquiryType?: string;
+  city?: string;
+  state?: string;
 }
 
 export interface ListingInquiry {
@@ -117,6 +152,22 @@ export interface ListingInquiry {
   respondedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  listing?: {
+    id: string;
+    title: string;
+    city: string;
+    state: string;
+  } | null;
+}
+
+export interface OfficeSpaceInquiryFilters {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  inquiryType?: string;
+  city?: string;
+  state?: string;
 }
 
 // ─── Admin Types ─────────────────────────────────────────────────────────────
@@ -135,10 +186,14 @@ export interface OfficeSpaceAdminStats {
   totalListings: number;
   activeListings: number;
   pendingReview: number;
+  pendingRestoreRequests?: number;
   inactiveListings: number;
   totalInquiries: number;
   newInquiries: number;
   totalLandlords: number;
+  unverifiedLandlords?: number;
+  pendingRegistrations?: number;
+  pendingIngest?: number;
   totalRevenue: number;
   byPropertyType: Array<{ propertyType: string; _count: number }>;
   topCities: Array<{ city: string; _count: number }>;
@@ -278,6 +333,22 @@ export interface OfficeSpaceOption {
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
+  listing?: {
+    id: string;
+    title: string;
+    city: string;
+    state: string;
+  } | null;
+}
+
+export interface OfficeSpaceInquiryFilters {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  inquiryType?: string;
+  city?: string;
+  state?: string;
 }
 
 export interface OfficeSpaceOptionPayload {
@@ -296,6 +367,7 @@ export interface OfficeSpaceAdminHeaderProps {
   isLoading: boolean;
   searchInput: string;
   setSearchInput: (v: string) => void;
+  onSearchKeyDown?: (e: React.KeyboardEvent) => void;
   isFilterOpen: boolean;
   setIsFilterOpen: (v: boolean) => void;
   onRefetch: () => void;
