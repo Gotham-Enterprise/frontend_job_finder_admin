@@ -55,7 +55,8 @@ type NavItem = {
     | "medicalLibrary"
     // | "forum"
     | "unlockRequest"
-    | "affiliates";
+    | "affiliates"
+    | "campaigns";
   isAccessible?: boolean;
 };
 
@@ -100,7 +101,7 @@ const navItems: NavItem[] = [
     icon: <ChatIcon />,
     name: "Campaigns",
     path: "/admin/campaigns",
-    isAccessible: true,
+    permissionKey: "campaigns",
     subItems: [
       { name: "Custom Package Campaigns", path: "/admin/campaigns/managed", badgeType: "campaignsToPrepare" },
       { name: "Inquiries", path: "/admin/campaigns/inquiries", badgeType: "inquiries" },
@@ -312,7 +313,9 @@ const AppSidebar: React.FC = () => {
     console.debug("[Sidebar] PendingSupervisorContext not available");
   }
 
-  const { newInquiryCount, toPrepareCount } = usePendingCampaignCounts();
+  const { newInquiryCount, toPrepareCount } = usePendingCampaignCounts(
+    !!permissions && hasAnyModulePermission(permissions, "campaigns"),
+  );
 
   const pathname = usePathname();
 

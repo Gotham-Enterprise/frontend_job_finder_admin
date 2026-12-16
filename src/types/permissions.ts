@@ -15,6 +15,7 @@ export interface UserPermissions {
   medicalLibrary: Permission;
   careers: Permission;
   forum: Permission;
+  campaigns: Permission;
 }
 
 export interface FlexiblePermissions {
@@ -49,6 +50,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
   { key: "medicalLibrary", label: "Medical Library" },
   { key: "careers", label: "Careers" },
   { key: "forum", label: "Forum" },
+  { key: "campaigns", label: "Campaigns" },
 ];
 
 export const DEFAULT_PERMISSIONS: FlexiblePermissions = {
@@ -61,6 +63,7 @@ export const DEFAULT_PERMISSIONS: FlexiblePermissions = {
   medicalLibrary: { view: false, add: false, edit: false, delete: false },
   careers: { view: false, add: false, edit: false, delete: false },
   forum: { view: false, add: false, edit: false, delete: false },
+  campaigns: { view: false, add: false, edit: false, delete: false },
 };
 
 export const ROLE_OPTIONS: { value: string; label: string }[] = [

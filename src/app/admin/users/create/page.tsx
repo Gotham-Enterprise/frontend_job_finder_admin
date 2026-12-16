@@ -50,6 +50,7 @@ export default function CreateUserPage() {
         'jobs': 'Jobs',
         'unlockRequest': 'Unlock Requests',
         'affiliates': 'Affiliates',
+        'campaigns': 'Campaigns',
       };
       
       Object.keys(userData.permissions).forEach(permissionKey => {
