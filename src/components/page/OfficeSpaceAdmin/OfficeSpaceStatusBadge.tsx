@@ -18,6 +18,7 @@ const STATUS_CONFIG: Record<
   [ListingStatus.PENDING_REVIEW]: { color: "warning", label: "Pending Review" },
   [ListingStatus.INACTIVE]: { color: "error", label: "Inactive" },
   [ListingStatus.ARCHIVED]: { color: "light", label: "Archived" },
+  [ListingStatus.INAPPROPRIATE]: { color: "error", label: "Inappropriate" },
   [ListingStatus.RENTED]: { color: "info", label: "Rented" },
   [InquiryStatus.NEW]: { color: "warning", label: "New" },
   [InquiryStatus.PENDING]: { color: "warning", label: "Pending" },

@@ -9,6 +9,7 @@ import AssignLandlordModal from "./AssignLandlordModal";
 import EditIngestRecordModal from "./EditIngestRecordModal";
 import { useIngestRecord } from "@/services/hooks/useOfficeSpaceIngest";
 import { IngestRecord } from "@/services/types/officeSpaceIngest";
+import { stripHtmlToPlainText } from "@/services/utils/htmlUtils";
 
 const Field: React.FC<{ label: string; value: React.ReactNode }> = ({
   label,
@@ -144,7 +145,9 @@ const IngestRecordDetail: React.FC<{ id: string }> = ({ id }) => {
           <Field
             label="Description"
             value={
-              <span className="whitespace-pre-wrap">{orDash(record.description)}</span>
+              <span className="whitespace-pre-wrap break-words block">
+                {orDash(record.description ? stripHtmlToPlainText(record.description) : null)}
+              </span>
             }
           />
         </dl>

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   useOfficeSpaceListings,
@@ -38,6 +38,7 @@ export const useOfficeSpaceListingsLogic = () => {
       { value: "INACTIVE", label: "Inactive" },
       { value: "RENTED", label: "Rented" },
       { value: "ARCHIVED", label: "Archived" },
+      { value: "INAPPROPRIATE", label: "Inappropriate" },
     ],
     []
   );
@@ -85,10 +86,23 @@ export const useOfficeSpaceListingsLogic = () => {
 
   const handleSearch = useCallback(() => {
     setFilters((prev) => {
-      const newFilters = { ...prev, search: searchInput, page: 1 };
+      const newFilters = { ...prev, search: searchInput.trim() || undefined, page: 1 };
       saveNavigationState(newFilters);
       return newFilters;
     });
+  }, [searchInput, saveNavigationState]);
+
+  useEffect(() => {
+    const trimmed = searchInput.trim() || undefined;
+    const timer = setTimeout(() => {
+      setFilters((prev) => {
+        if (prev.search === trimmed) return prev;
+        const newFilters = { ...prev, search: trimmed, page: 1 };
+        saveNavigationState(newFilters);
+        return newFilters;
+      });
+    }, 300);
+    return () => clearTimeout(timer);
   }, [searchInput, saveNavigationState]);
 
   const handleSearchKeyDown = useCallback(
@@ -122,6 +136,7 @@ export const useOfficeSpaceListingsLogic = () => {
       PENDING_REVIEW: { variant: "warning", label: "Pending Review" },
       INACTIVE: { variant: "error", label: "Inactive" },
       ARCHIVED: { variant: "light", label: "Archived" },
+      INAPPROPRIATE: { variant: "error", label: "Inappropriate" },
       RENTED: { variant: "info", label: "Rented" },
     };
     return map[status] || { variant: "light", label: status };

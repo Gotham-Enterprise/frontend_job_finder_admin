@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { officeSpaceAdminApi } from "../api/officeSpaceAdmin";
 import {
   OfficeSpaceAdminFilters,
+  OfficeSpaceInquiryFilters,
   OfficeSpaceAdminListingsResponse,
   OfficeSpaceAdminDetailResponse,
   OfficeSpaceAdminStatsResponse,
@@ -17,8 +18,8 @@ export const officeSpaceQueryKeys = {
   detail: (id: string) => [...officeSpaceQueryKeys.details(), id] as const,
   stats: () => [...officeSpaceQueryKeys.all, "stats"] as const,
   inquiries: () => [...officeSpaceQueryKeys.all, "inquiries"] as const,
-  inquiriesList: (page: number, limit: number) =>
-    [...officeSpaceQueryKeys.inquiries(), { page, limit }] as const,
+  inquiriesList: (filters: OfficeSpaceInquiryFilters) =>
+    [...officeSpaceQueryKeys.inquiries(), filters] as const,
 };
 
 export const useOfficeSpaceListings = (filters: OfficeSpaceAdminFilters) => {
@@ -46,10 +47,10 @@ export const useOfficeSpaceStats = () => {
   });
 };
 
-export const useOfficeSpaceInquiries = (page: number = 1, limit: number = 10) => {
+export const useOfficeSpaceInquiries = (filters: OfficeSpaceInquiryFilters = {}) => {
   return useQuery<OfficeSpaceAdminInquiriesResponse>({
-    queryKey: officeSpaceQueryKeys.inquiriesList(page, limit),
-    queryFn: () => officeSpaceAdminApi.getInquiries(page, limit),
+    queryKey: officeSpaceQueryKeys.inquiriesList(filters),
+    queryFn: () => officeSpaceAdminApi.getInquiries(filters),
     staleTime: 0,
   });
 };
@@ -57,8 +58,30 @@ export const useOfficeSpaceInquiries = (page: number = 1, limit: number = 10) =>
 export const useUpdateListingStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) =>
-      officeSpaceAdminApi.updateListingStatus(id, status),
+    mutationFn: ({
+      id,
+      status,
+      reason,
+      flaggedPhotoIds,
+    }: {
+      id: string;
+      status: string;
+      reason?: string;
+      flaggedPhotoIds?: string[];
+    }) => officeSpaceAdminApi.updateListingStatus(id, status, reason, flaggedPhotoIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: officeSpaceQueryKeys.all,
+      });
+    },
+  });
+};
+
+export const useReviewRestoreRequest = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, note }: { id: string; action: "APPROVE" | "REJECT"; note?: string }) =>
+      officeSpaceAdminApi.reviewRestoreRequest(id, action, note),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: officeSpaceQueryKeys.all,

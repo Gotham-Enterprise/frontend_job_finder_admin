@@ -26,6 +26,7 @@ const STATUS_OPTIONS = [
   { value: "INACTIVE", label: "Inactive" },
   { value: "RENTED", label: "Rented" },
   { value: "ARCHIVED", label: "Archived" },
+  { value: "INAPPROPRIATE", label: "Inappropriate" },
 ];
 
 const OfficeSpaceListingsTable: React.FC<OfficeSpaceListingsTableProps> = ({
@@ -139,7 +140,14 @@ const OfficeSpaceListingsTable: React.FC<OfficeSpaceListingsTableProps> = ({
                 </p>
               </td>
               <td className="px-6 py-4">
-                <OfficeSpaceStatusBadge status={listing.status} />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <OfficeSpaceStatusBadge status={listing.status} />
+                  {listing.restoreRequestStatus === "PENDING" && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                      Restore Requested
+                    </span>
+                  )}
+                </div>
               </td>
               <td className="px-6 py-4">
                 <div className="flex items-center gap-2">

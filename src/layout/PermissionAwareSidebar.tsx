@@ -8,6 +8,7 @@ import { usePermissions } from "../context/PermissionProvider";
 import { useUnlockRequestContext } from "../context/UnlockRequestContext";
 import { usePendingSupervisorContext } from "../context/PendingSupervisorContext";
 import { usePendingCampaignCounts } from "../hooks/usePendingCampaignCounts";
+import { useOfficeSpaceCounts } from "../hooks/useOfficeSpaceCounts";
 import { hasAnyModulePermission, hasPermission, hasGeneralAdminAccess } from "../utils/permissionUtils";
 import { authUtils } from "../services/utils/authUtils";
 import SidebarSkeleton from "../components/common/SidebarSkeleton";
@@ -41,7 +42,17 @@ type NavItem = {
     new?: boolean;
     requiredAction?: "view" | "add" | "edit" | "delete";
     /** Drives a pending-count badge on this submenu item */
-    badgeType?: "supervisors" | "medicalDirectors" | "preceptors" | "campaignsToPrepare" | "inquiries";
+    badgeType?:
+      | "supervisors"
+      | "medicalDirectors"
+      | "preceptors"
+      | "campaignsToPrepare"
+      | "inquiries"
+      | "officeSpaceListings"
+      | "officeSpaceInquiries"
+      | "officeSpaceLandlords"
+      | "officeSpaceRegistrations"
+      | "officeSpaceIngest";
   }[];
   permissionKey?:
     | "jobSeekers"
@@ -126,6 +137,18 @@ const navItems: NavItem[] = [
       { name: "Reviews", path: "/admin/supervision-reviews" },
       // Hourly (weekly) and monthly (Medical Director) payments, as tabs
       { name: "Payments", path: "/admin/supervision-payments" },
+    ],
+  },
+  {
+    icon: <BoxIcon />,
+    name: "Office Spaces",
+    isAccessible: true,
+    subItems: [
+      { name: "All Listings", path: "/admin/office-spaces", badgeType: "officeSpaceListings" },
+      { name: "Inquiries", path: "/admin/office-spaces/inquiries", badgeType: "officeSpaceInquiries" },
+      { name: "Landlords", path: "/admin/office-spaces/landlords", badgeType: "officeSpaceLandlords" },
+      { name: "Registrations", path: "/admin/office-spaces/registrations", badgeType: "officeSpaceRegistrations" },
+      { name: "Ingest Data", path: "/admin/office-space-ingest", badgeType: "officeSpaceIngest" },
     ],
   },
   {
@@ -263,17 +286,6 @@ const navItems: NavItem[] = [
     path: "/admin/indexing-logs",
     isAccessible: true,
   },
-  {
-    icon: <BoxIcon />,
-    name: "Office Spaces",
-    isAccessible: true,
-    subItems: [
-      { name: "All Listings", path: "/admin/office-spaces" },
-      { name: "Inquiries", path: "/admin/office-spaces/inquiries" },
-      { name: "Landlords", path: "/admin/office-spaces/landlords" },
-      { name: "Ingest Data", path: "/admin/office-space-ingest" },
-    ],
-  },
 ];
 
 const othersItems: NavItem[] = [
@@ -316,6 +328,14 @@ const AppSidebar: React.FC = () => {
   const { newInquiryCount, toPrepareCount } = usePendingCampaignCounts(
     !!permissions && hasAnyModulePermission(permissions, "campaigns"),
   );
+
+  const {
+    officeSpaceListingsCount,
+    officeSpaceInquiriesCount,
+    officeSpaceLandlordsCount,
+    officeSpaceRegistrationsCount,
+    officeSpaceIngestCount,
+  } = useOfficeSpaceCounts(!!permissions && hasGeneralAdminAccess(permissions));
 
   const pathname = usePathname();
 
@@ -509,14 +529,32 @@ const AppSidebar: React.FC = () => {
                                 ? toPrepareCount
                                 : subItem.badgeType === "inquiries"
                                   ? newInquiryCount
-                                  : 0;
+                                  : subItem.badgeType === "officeSpaceListings"
+                                    ? officeSpaceListingsCount
+                                    : subItem.badgeType === "officeSpaceInquiries"
+                                      ? officeSpaceInquiriesCount
+                                      : subItem.badgeType === "officeSpaceLandlords"
+                                        ? officeSpaceLandlordsCount
+                                        : subItem.badgeType === "officeSpaceRegistrations"
+                                          ? officeSpaceRegistrationsCount
+                                          : subItem.badgeType === "officeSpaceIngest"
+                                            ? officeSpaceIngestCount
+                                            : 0;
                       const plural = badgeCount !== 1 ? "s" : "";
                       const badgeLabel =
-                        subItem.badgeType === "inquiries"
+                        subItem.badgeType === "inquiries" || subItem.badgeType === "officeSpaceInquiries"
                           ? `${badgeCount} new ${badgeCount !== 1 ? "inquiries" : "inquiry"}`
                           : subItem.badgeType === "campaignsToPrepare"
                             ? `${badgeCount} campaign${plural} to prepare`
-                            : `${badgeCount} pending ${subItem.badgeType === "medicalDirectors" ? "medical director" : subItem.badgeType === "preceptors" ? "preceptor" : "supervisor"}${plural}`;
+                            : subItem.badgeType === "officeSpaceListings"
+                              ? `${badgeCount} listing${plural} needing review`
+                              : subItem.badgeType === "officeSpaceLandlords"
+                                ? `${badgeCount} landlord${plural}`
+                                : subItem.badgeType === "officeSpaceRegistrations"
+                                  ? `${badgeCount} unverified registration${plural}`
+                                  : subItem.badgeType === "officeSpaceIngest"
+                                    ? `${badgeCount} pending ingest record${plural}`
+                                    : `${badgeCount} pending ${subItem.badgeType === "medicalDirectors" ? "medical director" : subItem.badgeType === "preceptors" ? "preceptor" : "supervisor"}${plural}`;
                       return (
                       <li key={subItem.name}>
                         <Link
