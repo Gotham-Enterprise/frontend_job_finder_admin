@@ -7,6 +7,7 @@ import { useSidebar } from "../context/SidebarContext";
 import { usePermissions } from "../context/PermissionProvider";
 import { useUnlockRequestContext } from "../context/UnlockRequestContext";
 import { usePendingSupervisorContext } from "../context/PendingSupervisorContext";
+import { usePendingCampaignCounts } from "../hooks/usePendingCampaignCounts";
 import { hasAnyModulePermission, hasPermission, hasGeneralAdminAccess } from "../utils/permissionUtils";
 import { authUtils } from "../services/utils/authUtils";
 import SidebarSkeleton from "../components/common/SidebarSkeleton";
@@ -22,6 +23,7 @@ import {
   IdCardIcon,
   HandShake,
   MailIcon,
+  ChatIcon,
   ShootingStarIcon,
   DocsIcon,
   BoxIcon,
@@ -39,7 +41,7 @@ type NavItem = {
     new?: boolean;
     requiredAction?: "view" | "add" | "edit" | "delete";
     /** Drives a pending-count badge on this submenu item */
-    badgeType?: "supervisors" | "medicalDirectors" | "preceptors";
+    badgeType?: "supervisors" | "medicalDirectors" | "preceptors" | "campaignsToPrepare" | "inquiries";
   }[];
   permissionKey?:
     | "jobSeekers"
@@ -53,7 +55,8 @@ type NavItem = {
     | "medicalLibrary"
     // | "forum"
     | "unlockRequest"
-    | "affiliates";
+    | "affiliates"
+    | "campaigns";
   isAccessible?: boolean;
 };
 
@@ -92,6 +95,21 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "Partners", path: "/admin/affiliates/partners" },
       { name: "Links", path: "/admin/affiliates/links" },
+    ],
+  },
+  {
+    icon: <ChatIcon />,
+    name: "Campaigns",
+    path: "/admin/campaigns",
+    permissionKey: "campaigns",
+    subItems: [
+      { name: "Custom Package Campaigns", path: "/admin/campaigns/managed", badgeType: "campaignsToPrepare" },
+      { name: "Inquiries", path: "/admin/campaigns/inquiries", badgeType: "inquiries" },
+      { name: "Customers", path: "/admin/campaigns/customers" },
+      { name: "Self-Serve Plans", path: "/admin/campaigns/plans" },
+      { name: "Coupons", path: "/admin/campaigns/coupons" },
+      // Hidden while CAMPAIGN_MODERATION_FAIL_OPEN is true on the backend (nothing is held for review). Set NEXT_PUBLIC_SHOW_CAMPAIGN_FLAGS=true to show it again.
+      ...(process.env.NEXT_PUBLIC_SHOW_CAMPAIGN_FLAGS === "true" ? [{ name: "Flagged Content", path: "/admin/campaigns/content-flags" }] : []),
     ],
   },
   {
@@ -296,6 +314,10 @@ const AppSidebar: React.FC = () => {
     console.debug("[Sidebar] PendingSupervisorContext not available");
   }
 
+  const { newInquiryCount, toPrepareCount } = usePendingCampaignCounts(
+    !!permissions && hasAnyModulePermission(permissions, "campaigns"),
+  );
+
   const pathname = usePathname();
 
   // Check if item is accessible based on permissions
@@ -484,13 +506,18 @@ const AppSidebar: React.FC = () => {
                             ? pendingMedicalDirectorCount
                             : subItem.badgeType === "preceptors"
                               ? pendingPreceptorCount
-                              : 0;
-                      const badgeNoun =
-                        subItem.badgeType === "medicalDirectors"
-                          ? "medical director"
-                          : subItem.badgeType === "preceptors"
-                            ? "preceptor"
-                            : "supervisor";
+                              : subItem.badgeType === "campaignsToPrepare"
+                                ? toPrepareCount
+                                : subItem.badgeType === "inquiries"
+                                  ? newInquiryCount
+                                  : 0;
+                      const plural = badgeCount !== 1 ? "s" : "";
+                      const badgeLabel =
+                        subItem.badgeType === "inquiries"
+                          ? `${badgeCount} new ${badgeCount !== 1 ? "inquiries" : "inquiry"}`
+                          : subItem.badgeType === "campaignsToPrepare"
+                            ? `${badgeCount} campaign${plural} to prepare`
+                            : `${badgeCount} pending ${subItem.badgeType === "medicalDirectors" ? "medical director" : subItem.badgeType === "preceptors" ? "preceptor" : "supervisor"}${plural}`;
                       return (
                       <li key={subItem.name}>
                         <Link
@@ -511,7 +538,7 @@ const AppSidebar: React.FC = () => {
                                   {badgeCount > 9 ? "9+" : badgeCount}
                                 </span>
                                 <span className="pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-2 hidden group-hover/badge:block bg-gray-800 text-white text-xs rounded px-2 py-1 whitespace-nowrap z-50 shadow-lg">
-                                  {badgeCount} pending {badgeNoun}{badgeCount !== 1 ? "s" : ""}
+                                  {badgeLabel}
                                 </span>
                               </span>
                             )}
@@ -553,7 +580,13 @@ const AppSidebar: React.FC = () => {
   } | null>(null);
   const [subMenuHeight, setSubMenuHeight] = useState<Record<string, number>>({});
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const isActive = useCallback((path: string) => path === pathname, [pathname]);
+  // A managed campaign's own page (/admin/campaigns/managed/<id>) still belongs to "Managed campaigns".
+  const isActive = useCallback(
+    (path: string) =>
+      path === pathname ||
+      (path === "/admin/campaigns/managed" && !!pathname?.startsWith("/admin/campaigns/managed/")),
+    [pathname],
+  );
   const hasActiveSubItem = useCallback(
     (nav: NavItem) => nav.subItems?.some((subItem) => isActive(subItem.path)) ?? false,
     [isActive],
@@ -592,9 +625,16 @@ const AppSidebar: React.FC = () => {
           return;
         }
       }
+      if (newInquiryCount > 0 || toPrepareCount > 0) {
+        const campaignsMenuIndex = navItems.findIndex((item) => item.name === "Campaigns");
+        if (campaignsMenuIndex >= 0 && isItemAccessible(navItems[campaignsMenuIndex])) {
+          setOpenSubmenu({ type: "main", index: campaignsMenuIndex });
+          return;
+        }
+      }
       setOpenSubmenu(null);
     }
-  }, [pathname, isActive, permissions, pendingSupervisorCount, pendingPreceptorCount]);
+  }, [pathname, isActive, permissions, pendingSupervisorCount, pendingPreceptorCount, newInquiryCount, toPrepareCount]);
 
   useEffect(() => {
     if (openSubmenu === null || showSidebarSkeleton) return;
