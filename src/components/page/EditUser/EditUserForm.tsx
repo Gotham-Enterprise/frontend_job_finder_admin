@@ -79,6 +79,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
         'medicalLibrary',
         'unlockRequest',
         'affiliates',
+        'campaigns',
       ];
       const enhancedPermissions = { ...transformedData.permissions };
 
@@ -134,6 +135,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
             'medicalLibrary',
             'unlockRequest',
             'affiliates',
+            'campaigns',
           ];
 
           standardModules.forEach((module) => {
@@ -316,6 +318,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
       'medicalLibrary',
       'unlockRequest',
       'affiliates',
+      'campaigns',
     ];
 
     // Get all available modules from various sources
