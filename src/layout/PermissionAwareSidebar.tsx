@@ -59,7 +59,7 @@ type NavItem = {
   isAccessible?: boolean;
 };
 
-const ALL_NAV_ITEMS: NavItem[] = [
+const navItems: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Dashboard",
@@ -274,11 +274,6 @@ const ALL_NAV_ITEMS: NavItem[] = [
     ],
   },
 ];
-
-// Campaigns stay hidden until pricing is final. Set NEXT_PUBLIC_SHOW_CAMPAIGNS=true to show them again.
-const navItems: NavItem[] = ALL_NAV_ITEMS.filter(
-  (item) => item.name !== "Campaigns" || process.env.NEXT_PUBLIC_SHOW_CAMPAIGNS === "true",
-);
 
 const othersItems: NavItem[] = [
   {
