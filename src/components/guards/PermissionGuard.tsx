@@ -41,6 +41,7 @@ const hasLegacyPermission = (permissionName: string, action: "view" | "add" | "e
       coupons: ["Coupons", "coupons"],
       affiliates: ["Affiliates", "affiliates", "Affiliates Management"],
       campaigns: ["Campaigns", "campaigns", "Campaigns Management"],
+      billingcodes: ["Billing Codes", "billing-codes", "Billing Codes Management"],
     };
 
     const possibleNames = permissionNameMappings[permissionName.toLowerCase()] || [permissionName];
@@ -261,6 +262,15 @@ const getPermissionForPath = (
       permission: "campaigns",
       action: "view",
       module: "campaigns",
+      moduleAction: "view",
+    };
+  }
+
+  if (pathname.startsWith("/admin/billing-codes")) {
+    return {
+      permission: "billingCodes",
+      action: "view",
+      module: "billingCodes",
       moduleAction: "view",
     };
   }
