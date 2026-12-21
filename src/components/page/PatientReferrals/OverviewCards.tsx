@@ -66,7 +66,7 @@ const OverviewCards: React.FC = () => {
         <Stat label="New joins" value={users.newJoins30} hint={`${users.newJoins7} in the last 7 days`} />
         <Stat label="Listed in Discover" value={users.listedInDiscover} />
         <Stat label="Referrals sent" value={referrals.total} hint={`${referrals.last30Days} in the last 30 days`} />
-        <Stat label="Patients registered" value={data.patients} />
+        <Stat label="Patients registered" value={data.patients} hint={`${formatNumber(data.referredPatients)} more added from accepted referrals`} />
         <Stat label="Connections" value={data.connections.accepted} hint={`${data.connections.pending} pending`} />
         <Stat label="Invites sent" value={data.invites.sent} hint={`${data.invites.accepted} joined, ${formatNumber(data.messages)} messages sent`} />
       </div>

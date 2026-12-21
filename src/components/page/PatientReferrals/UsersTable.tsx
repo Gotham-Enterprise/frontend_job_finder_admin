@@ -149,7 +149,7 @@ const UsersTable: React.FC = () => {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1000px] text-sm">
+        <table className="w-full min-w-[1100px] text-sm">
           <thead className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500 dark:border-gray-800 dark:text-gray-400">
             <tr>
               <SortHeader label="User" sort="name" filters={filters} onSort={onSort} />
@@ -160,19 +160,22 @@ const UsersTable: React.FC = () => {
               <SortHeader label="Sent" sort="referralsSent" filters={filters} onSort={onSort} align="right" />
               <SortHeader label="Received" sort="referralsReceived" filters={filters} onSort={onSort} align="right" />
               <SortHeader label="Patients" sort="patients" filters={filters} onSort={onSort} align="right" />
+              <th className="whitespace-nowrap px-4 py-3 text-right font-medium" title="Patients added by accepting a referral">
+                Referred in
+              </th>
               <th className="px-4 py-3 text-right font-medium">Messages</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {isLoading ? (
               <tr>
-                <td colSpan={9} className="py-16 text-center">
+                <td colSpan={10} className="py-16 text-center">
                   <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-brand-500" />
                 </td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-16 text-center text-gray-500 dark:text-gray-400">
+                <td colSpan={10} className="py-16 text-center text-gray-500 dark:text-gray-400">
                   No users match these filters.
                 </td>
               </tr>
@@ -207,6 +210,7 @@ const UsersTable: React.FC = () => {
                   <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">{formatNumber(user.counts.referralsSent)}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">{formatNumber(user.counts.referralsReceived)}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">{formatNumber(user.counts.patients)}</td>
+                  <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">{formatNumber(user.counts.referredPatients)}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">{formatNumber(user.counts.messagesSent)}</td>
                 </tr>
               ))

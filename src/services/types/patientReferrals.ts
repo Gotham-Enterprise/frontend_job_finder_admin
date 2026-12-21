@@ -30,7 +30,9 @@ export interface PatientReferralOverview {
     byStatus: ReferralStatusCounts;
     perDay: { date: string; count: number }[];
   };
+  // Registered by a clinician, and added to a recipient's directory by accepting a referral.
   patients: number;
+  referredPatients: number;
   messages: number;
   connections: { accepted: number; pending: number };
   invites: { sent: number; accepted: number };
@@ -52,7 +54,7 @@ export interface PatientReferralUser {
   joinedAt: string | null;
   lastActiveAt: string | null;
   lastLoginAt: string | null;
-  counts: { referralsSent: number; referralsReceived: number; patients: number; messagesSent: number };
+  counts: { referralsSent: number; referralsReceived: number; patients: number; referredPatients: number; messagesSent: number };
 }
 
 export type ActivityFilter = "today" | "7d" | "30d" | "inactive30";
@@ -99,6 +101,7 @@ export interface PatientReferralUserDetail {
     referralsSent: ReferralStatusCounts & { total: number };
     referralsReceived: ReferralStatusCounts & { total: number };
     patients: number;
+    referredPatients: number;
     drafts: number;
     messagesSent: number;
     conversations: number;
@@ -114,6 +117,7 @@ export type TimelineEventType =
   | "referral_received"
   | "referral_responded"
   | "patient_registered"
+  | "patient_referred_in"
   | "referral_profile_created"
   | "connection_requested"
   | "connection_accepted"

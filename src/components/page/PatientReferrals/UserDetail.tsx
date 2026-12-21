@@ -55,6 +55,8 @@ function describe(event: TimelineEvent): string {
       return `${status ?? "Responded to"} referral ${event.reference}`;
     case "patient_registered":
       return "Registered a patient";
+    case "patient_referred_in":
+      return `Got a patient by accepting referral ${event.reference ?? ""}`.trim();
     case "referral_profile_created":
       return "Set up their referral profile";
     case "connection_requested":
@@ -197,6 +199,7 @@ const UserDetail: React.FC<{ id: string }> = ({ id }) => {
             <Row label="Referrals sent" value={<StatusBreakdown counts={counts.referralsSent} />} />
             <Row label="Referrals received" value={<StatusBreakdown counts={counts.referralsReceived} />} />
             <Row label="Patients registered" value={formatNumber(counts.patients)} />
+            <Row label="Patients from accepted referrals" value={formatNumber(counts.referredPatients)} />
             <Row label="Referral drafts" value={formatNumber(counts.drafts)} />
             <Row label="Messages sent" value={formatNumber(counts.messagesSent)} />
             <Row label="Conversations" value={formatNumber(counts.conversations)} />
