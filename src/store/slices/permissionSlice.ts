@@ -31,6 +31,7 @@ const PERMISSION_NAME_MAP: Record<string, string> = {
   Tickets: "tickets",
   Coupons: "coupons",
   Forum: "forum",
+  "Billing Codes": "billingCodes",
 };
 
 const permissionSlice = createSlice({
