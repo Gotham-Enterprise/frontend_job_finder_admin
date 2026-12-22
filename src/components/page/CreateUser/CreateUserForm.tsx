@@ -94,6 +94,7 @@ const CreateUserForm: React.FC<CreateUserFormProps> = ({ onSubmit, onCancel, isL
             'medicalLibrary',
             'affiliates',
             'campaigns',
+            'billingCodes',
           ];
 
           standardModules.forEach((module) => {
@@ -280,6 +281,7 @@ const CreateUserForm: React.FC<CreateUserFormProps> = ({ onSubmit, onCancel, isL
       'unlockRequest',
       'affiliates',
       'campaigns',
+      'billingCodes',
     ];
 
     // Get all available modules (including any additional ones from formData.permissions)

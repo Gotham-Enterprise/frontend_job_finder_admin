@@ -56,7 +56,8 @@ type NavItem = {
     // | "forum"
     | "unlockRequest"
     | "affiliates"
-    | "campaigns";
+    | "campaigns"
+    | "billingCodes";
   isAccessible?: boolean;
 };
 
@@ -167,6 +168,16 @@ const navItems: NavItem[] = [
       { name: "All Topics", path: "/admin/medical-library", requiredAction: "view" },
       { name: "Add New", path: "/admin/medical-library/add-new", requiredAction: "add" },
       { name: "Imports", path: "/admin/medical-library/scraper-runs", requiredAction: "view" },
+    ],
+  },
+  {
+    icon: <BlogIcon />,
+    name: "Billing Codes",
+    path: "/admin/billing-codes",
+    permissionKey: "billingCodes",
+    subItems: [
+      { name: "Codes", path: "/admin/billing-codes", requiredAction: "view" },
+      { name: "Data Sources", path: "/admin/billing-codes/imports", requiredAction: "view" },
     ],
   },
 
