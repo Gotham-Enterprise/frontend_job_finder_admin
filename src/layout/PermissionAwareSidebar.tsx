@@ -256,6 +256,12 @@ const navItems: NavItem[] = [
     //subItems: [{ name: "Form Elements", path: "/form-elements", pro: false }],
   },
   {
+    icon: <GroupIcon />,
+    name: "Patient Referrals",
+    path: "/admin/patient-referrals",
+    // No permissionKey: open to any signed-in admin, like the backend's auth(["admin"]) gate.
+  },
+  {
     icon: <DocsIcon />,
     name: "Document Verifications",
     path: "/admin/document-verifications",
