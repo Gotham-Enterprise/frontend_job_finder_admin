@@ -80,6 +80,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
         'unlockRequest',
         'affiliates',
         'campaigns',
+        'billingCodes',
       ];
       const enhancedPermissions = { ...transformedData.permissions };
 
@@ -136,6 +137,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
             'unlockRequest',
             'affiliates',
             'campaigns',
+            'billingCodes',
           ];
 
           standardModules.forEach((module) => {
@@ -319,6 +321,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
       'unlockRequest',
       'affiliates',
       'campaigns',
+      'billingCodes',
     ];
 
     // Get all available modules from various sources
@@ -348,6 +351,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ onSubmit, onCancel, isLoadi
           Jobs: 'jobs',
           'Medical Library': 'medicalLibrary',
           'Unlock Requests': 'unlockRequest',
+          'Billing Codes': 'billingCodes',
         };
 
         const mappedKey = keyMap[moduleKey] || moduleKey.toLowerCase().replace(/\s+/g, '');
