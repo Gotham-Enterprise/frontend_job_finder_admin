@@ -205,6 +205,13 @@ export const useEmployerLogic = () => {
       { key: "jobPostCount", label: "Active Job Post", className: "!px-3 text-center" },
       { key: "totalJobViews", label: "Total Job Views", className: "!px-3 text-center" },
       { key: "totalApplications", label: "Total Applications", className: "!px-3 text-center" },
+      {
+        key: "resumesViewedLast30Days",
+        label: "Resumes Viewed",
+        tooltip: "Unique candidates viewed through Resume Search in the last 30 days",
+        className: "!px-3 text-center",
+      },
+      { key: "lastResumeDownloadAt", label: "Last Resume Download", className: "!px-3" },
       { key: "dateJoined", label: "Registration date", className: "!px-3" },
       { key: "source", label: "Source", className: "!px-3" },
       { key: "lastActivity", label: "Last Activity", className: "!px-3" },

@@ -26,6 +26,10 @@ export interface Employer {
   unverifiedUserCount?: number;
   totalApplications: number;
   totalJobViews: number;
+  /** Unique candidates viewed through Resume Search in the last 30 days */
+  resumesViewedLast30Days?: number;
+  /** Most recent resume open or download by any user of the company */
+  lastResumeDownloadAt?: string | null;
   dateJoined: string;
   source?: string;
   lastActivity: string;
@@ -88,6 +92,10 @@ export interface CompanyUser {
   status: string;
   emailVerified: boolean;
   profilePictureUrl?: string;
+  /** Unique candidates this user viewed through Resume Search in the last 30 days */
+  resumesViewedLast30Days?: number;
+  /** This user's most recent resume open or download */
+  lastResumeDownloadAt?: string | null;
 }
 
 export interface EmployerDetails {
