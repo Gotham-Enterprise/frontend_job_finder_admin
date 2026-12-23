@@ -43,6 +43,7 @@ export function convertApiPermissionsToUserPermissions(userData: ApiUserData): U
     unlockRequest: { view: false, create: false, update: false, delete: false },
     affiliates: { view: false, create: false, update: false, delete: false },
     campaigns: { view: false, create: false, update: false, delete: false },
+    billingCodes: { view: false, create: false, update: false, delete: false },
   };
 
   const permissionMapping: Record<string, keyof UserPermissions> = {
@@ -72,6 +73,8 @@ export function convertApiPermissionsToUserPermissions(userData: ApiUserData): U
     Affiliates: "affiliates",
     "Campaigns Management": "campaigns",
     Campaigns: "campaigns",
+    "Billing Codes Management": "billingCodes",
+    "Billing Codes": "billingCodes",
   };
 
   // Convert API permissions to our format
