@@ -1,4 +1,4 @@
-import { formatDate } from "@/services/utils/dateUtils";
+import { formatCalendarDate } from "@/services/utils/dateUtils";
 import { DocumentVerificationFields } from "@/services/types/documentVerification";
 
 // Covers every field key document_verification_service.js#getDocumentVerification can return
@@ -28,7 +28,7 @@ export function fieldLabel(key: string): string {
 
 export function formatFieldValue(key: string, value: string | null | undefined): string {
   if (value === null || value === undefined || value === "") return "—";
-  return DATE_FIELDS.has(key) ? formatDate(value, value) : value;
+  return DATE_FIELDS.has(key) ? formatCalendarDate(value, value) : value;
 }
 
 /** Ordered [key, value] pairs for display — skips empty/undefined fields entirely. */

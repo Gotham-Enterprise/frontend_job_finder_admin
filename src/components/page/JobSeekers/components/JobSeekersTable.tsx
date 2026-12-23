@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { formatDateTimeEST, formatDateTimeLocal } from "@/services/utils/dateUtils";
+import { formatCalendarDate, formatDateTimeEST, formatDateTimeLocal } from "@/services/utils/dateUtils";
 import { Table, TableBody, TableCell, TableRow } from "../../../ui/table";
 import StatusBadge from "../../../ui/badge/StatusBadge";
 import EmailVerifiedBadge from "../../../ui/badge/EmailVerifiedBadge";
@@ -267,11 +267,7 @@ const LicensesPopover: React.FC<LicensesPopoverProps> = ({ licenses, isOpen, onC
                     <span>Date Issued:</span>
                     {license.issueDate && (
                       <div className="flex flex-col">
-                        {new Date(license.issueDate).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                        {formatCalendarDate(license.issueDate)}
                       </div>
                     )}
                   </div>
@@ -279,11 +275,7 @@ const LicensesPopover: React.FC<LicensesPopoverProps> = ({ licenses, isOpen, onC
                     <span>Expiration Date:</span>
                     {license.expirationDate && (
                       <div className="flex flex-col">
-                        {new Date(license.expirationDate).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                        {formatCalendarDate(license.expirationDate)}
                       </div>
                     )}
                   </div>
@@ -494,11 +486,7 @@ const CertificationsPopover: React.FC<CertificationsPopoverProps> = ({
                     <span>Date Issued:</span>
                     {certification.issueDate && (
                       <div className="flex flex-col">
-                        {new Date(certification.issueDate).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                        {formatCalendarDate(certification.issueDate)}
                       </div>
                     )}
                   </div>
@@ -506,11 +494,7 @@ const CertificationsPopover: React.FC<CertificationsPopoverProps> = ({
                     <span>Expiration Date:</span>
                     {certification.expirationDate && (
                       <div className="flex flex-col">
-                        {new Date(certification.expirationDate).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                        {formatCalendarDate(certification.expirationDate)}
                       </div>
                     )}
                   </div>

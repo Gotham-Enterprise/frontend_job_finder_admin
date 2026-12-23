@@ -9,7 +9,7 @@ import {
   useEditSupervisorVerificationNotes,
   useSupervisionProfileDisplayOptions,
 } from "@/services/hooks/useSupervisors";
-import { formatDate, formatDateTime } from "@/services/utils/dateUtils";
+import { formatCalendarDate, formatDate, formatDateTime } from "@/services/utils/dateUtils";
 import { formatStateOfLicensureForDisplay } from "@/services/utils/formatUsStateLicensure";
 import {
   formatSingleSupervisionOptionDisplay,
@@ -457,7 +457,7 @@ export default function ViewDetails({
                               : "State not confirmed",
                             license.licenseNumber ? `#${license.licenseNumber}` : null,
                             license.licenseExpiration
-                              ? `expires ${formatDate(license.licenseExpiration)}`
+                              ? `expires ${formatCalendarDate(license.licenseExpiration)}`
                               : null,
                           ]
                             .filter(Boolean)
@@ -478,7 +478,7 @@ export default function ViewDetails({
                 <FieldRow label="License Number" value={profile?.licenseNumber} />
                 <FieldRow
                   label="License Expiration Date"
-                  value={formatDate(profile?.licenseExpiration)}
+                  value={formatCalendarDate(profile?.licenseExpiration)}
                 />
               </>
             )}
@@ -514,7 +514,7 @@ export default function ViewDetails({
                     cert.subspecialty,
                     cert.certificationNumber ? `#${cert.certificationNumber}` : null,
                     cert.expirationDate
-                      ? `valid through ${formatDate(cert.expirationDate, "")}`
+                      ? `valid through ${formatCalendarDate(cert.expirationDate, "")}`
                       : null,
                   ]
                     .filter(Boolean)
@@ -538,7 +538,7 @@ export default function ViewDetails({
                             license.licenseNumber ? `#${license.licenseNumber}` : null,
                             license.state,
                             license.licenseExpiration
-                              ? `exp. ${formatDate(license.licenseExpiration, "")}`
+                              ? `exp. ${formatCalendarDate(license.licenseExpiration, "")}`
                               : null,
                           ]
                             .filter(Boolean)
