@@ -14,6 +14,7 @@ import { useToast } from "@/context/ToastContext";
 import { CompanyUser } from "@/services/types/employer";
 import CompanyUserRowActions from "./CompanyUserRowActions";
 import { openLoginAsUser } from "@/services/utils/loginAsUser";
+import DateTimeEST from "@/components/common/DateTimeEST";
 
 interface CompanyUsersProps {
   users: CompanyUser[];
@@ -309,6 +310,13 @@ export default function CompanyUsers({ users }: CompanyUsersProps) {
       { key: "role", label: "Role" },
       { key: "status", label: "Status" },
       { key: "emailVerified", label: "Email Verified" },
+      {
+        key: "resumesViewedLast30Days",
+        label: "Resumes Viewed",
+        tooltip: "Unique candidates viewed through Resume Search in the last 30 days",
+        className: "text-center",
+      },
+      { key: "lastResumeDownloadAt", label: "Last Resume Download" },
       { key: "actions", label: "", className: "text-right" },
     ],
     []
@@ -357,6 +365,12 @@ export default function CompanyUsers({ users }: CompanyUsersProps) {
                     </TableCell>
                     <TableCell className="py-4 px-6">
                       <EmailVerifiedBadge verified={!!user.emailVerified} />
+                    </TableCell>
+                    <TableCell className="py-4 px-6 text-center text-sm font-medium text-gray-900 dark:text-white">
+                      {user.resumesViewedLast30Days ?? 0}
+                    </TableCell>
+                    <TableCell className="py-4 px-6 whitespace-nowrap">
+                      <DateTimeEST value={user.lastResumeDownloadAt} emptyLabel="No downloads" />
                     </TableCell>
                     <TableCell className="py-4 px-6 text-right">
                       <CompanyUserRowActions
