@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useJobSeekerDetails } from "@/services/hooks/useJobSeekers";
-import { formatDate, formatDateTimeEST } from "@/services/utils/dateUtils";
+import { formatCalendarDate, formatDate, formatDateTimeEST } from "@/services/utils/dateUtils";
 import ErrorState from "../../../common/ErrorState";
 import FullScreenSpinner from "../../../ui/FullScreenSpinner";
 import {
@@ -251,7 +251,7 @@ export default function ViewDetails({ id }: ViewDetailsProps) {
 
           <EducationBackground educations={jobSeeker.educations} formatDate={formatDate} />
 
-          <Certifications licenses={jobSeeker.licenses} formatDate={formatDate} />
+          <Certifications licenses={jobSeeker.licenses} formatDate={formatCalendarDate} />
 
           <Skills skills={jobSeeker.skills} />
 

@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { formatDate, formatDateTimeEST } from "@/services/utils/dateUtils";
+import { formatDate } from "@/services/utils/dateUtils";
 import { Table, TableBody, TableCell, TableRow } from "../../../ui/table";
 import Badge from "../../../ui/badge/Badge";
 import Button from "../../../ui/button/Button";
 import TableHeading from "../../../tables/tableHeader";
 import Checkbox from "../../../form/input/Checkbox";
-import { TimeIcon } from "@/icons";
+import DateTimeEST from "@/components/common/DateTimeEST";
 import { EmployerTableProps } from "@/services/types/EmployerTypes";
 import Avatar from "../../../ui/avatar/Avatar";
 import { EditEmployerModal } from "./EditEmployerModal";
@@ -77,7 +77,7 @@ const EmployerTable: React.FC<EmployerTableProps> = ({
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell className="text-center py-8 px-3" colSpan={canCreateJobs ? 13 : 12}>
+              <TableCell className="text-center py-8 px-3" colSpan={tableColumns.length}>
                 <div className="flex items-center justify-center gap-3">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-brand-500"></div>
                   <p className="text-gray-500 dark:text-gray-400">Loading...</p>
@@ -86,7 +86,7 @@ const EmployerTable: React.FC<EmployerTableProps> = ({
             </TableRow>
           ) : !data?.success || !data?.data?.length ? (
             <TableRow>
-              <TableCell className="text-center py-8 px-3" colSpan={canCreateJobs ? 13 : 12}>
+              <TableCell className="text-center py-8 px-3" colSpan={tableColumns.length}>
                 <p className="text-gray-500 dark:text-gray-400">No employers found</p>
               </TableCell>
             </TableRow>
@@ -154,26 +154,14 @@ const EmployerTable: React.FC<EmployerTableProps> = ({
                 <TableCell className="py-4 px-3 text-center text-sm font-medium text-gray-900 dark:text-white">
                   {employer.totalApplications}
                 </TableCell>
+                <TableCell className="py-4 px-3 text-center text-sm font-medium text-gray-900 dark:text-white">
+                  {employer.resumesViewedLast30Days ?? 0}
+                </TableCell>
                 <TableCell className="py-4 px-3 whitespace-nowrap">
-                  {employer.dateJoined ? (
-                    (() => {
-                      const dateJoined = formatDateTimeEST(employer.dateJoined);
-                      if (typeof dateJoined === "string") {
-                        return <p className="text-sm text-gray-900 dark:text-white">{dateJoined}</p>;
-                      }
-                      return (
-                        <div className="text-sm text-gray-900 dark:text-white">
-                          <div>{dateJoined.date}</div>
-                          <div className="flex items-center mt-1">
-                            <TimeIcon className="mr-1" />
-                            <span>{dateJoined.time}</span>
-                          </div>
-                        </div>
-                      );
-                    })()
-                  ) : (
-                    <span className="text-gray-400 dark:text-gray-500 italic">Not specified</span>
-                  )}
+                  <DateTimeEST value={employer.lastResumeDownloadAt} emptyLabel="No downloads" />
+                </TableCell>
+                <TableCell className="py-4 px-3 whitespace-nowrap">
+                  <DateTimeEST value={employer.dateJoined} emptyLabel="Not specified" />
                 </TableCell>
                 <TableCell className="py-4 px-3 whitespace-nowrap">
                   {(() => {
@@ -191,25 +179,7 @@ const EmployerTable: React.FC<EmployerTableProps> = ({
                   })()}
                 </TableCell>
                 <TableCell className="py-4 px-3 whitespace-nowrap">
-                  {employer.lastActivity ? (
-                    (() => {
-                      const lastActivity = formatDateTimeEST(employer.lastActivity);
-                      if (typeof lastActivity === "string") {
-                        return <p className="text-sm text-gray-900 dark:text-white">{lastActivity}</p>;
-                      }
-                      return (
-                        <div className="text-sm text-gray-900 dark:text-white">
-                          <div>{lastActivity.date}</div>
-                          <div className="flex items-center mt-1">
-                            <TimeIcon className="mr-1" />
-                            <span>{lastActivity.time}</span>
-                          </div>
-                        </div>
-                      );
-                    })()
-                  ) : (
-                    <span className="text-gray-400 dark:text-gray-500 italic">No activity</span>
-                  )}
+                  <DateTimeEST value={employer.lastActivity} emptyLabel="No activity" />
                 </TableCell>
                 <TableCell className="py-4 px-3">
                   <Badge variant={getStatusVariant(employer.status)}>{employer.status}</Badge>

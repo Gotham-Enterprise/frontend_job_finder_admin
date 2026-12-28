@@ -35,7 +35,7 @@ export interface EmployerFiltersProps {
 export interface EmployerTableProps {
   data: any;
   isLoading: boolean;
-  tableColumns: Array<{ key: string; label: string; className?: string }>;
+  tableColumns: Array<{ key: string; label: string; className?: string; tooltip?: string }>;
   getStatusVariant: (status: string) => 'light' | 'solid';
   onViewEmployer: (employerId: string) => void;
   onViewSubscription: (employerId: string) => void;
