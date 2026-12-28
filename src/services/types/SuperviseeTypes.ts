@@ -45,6 +45,7 @@ export interface SuperviseeTableProps {
   onEditSupervisee: (superviseeId: string, fullName: string) => void;
   onResendVerification: (superviseeId: string, fullName: string) => void;
   onApproveEmailVerification: (superviseeId: string, fullName: string) => void;
+  onResetPassword: (superviseeId: string, fullName: string) => void;
   onToggleHideProfile: (superviseeId: string, fullName: string, currentlyHidden: boolean) => void;
   onRefresh?: () => void;
 }

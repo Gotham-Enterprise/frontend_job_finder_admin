@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Mail, Pencil } from "lucide-react";
-import { useSuperviseeDetails, useResendSuperviseeVerification } from "@/services/hooks/useSupervisees";
+import { KeyRound, Mail, MailCheck, Pencil } from "lucide-react";
+import {
+  useSuperviseeDetails,
+  useResendSuperviseeVerification,
+  useApproveSuperviseeEmailVerification,
+} from "@/services/hooks/useSupervisees";
+import { useSupervisionPasswordReset } from "@/services/hooks/useSupervisionPasswordReset";
 import { formatDate, formatDateTime } from "@/services/utils/dateUtils";
 import { formatStateOfLicensureForDisplay, formatUsStateCodeForDisplay } from "@/services/utils/formatUsStateLicensure";
 import { formatUSPhoneNationalDisplay } from "@/services/utils/phoneNumberUtils";
@@ -19,6 +24,8 @@ import EmailVerifiedBadge from "@/components/ui/badge/EmailVerifiedBadge";
 import Avatar from "@/components/ui/avatar/Avatar";
 import { EditSuperviseeModal } from "../components/EditSuperviseeModal";
 import ResendVerificationModal from "@/components/common/ResendVerificationModal";
+import ApproveEmailVerificationModal from "@/components/common/ApproveEmailVerificationModal";
+import ResetPasswordModal from "@/components/common/ResetPasswordModal";
 import Badge from "@/components/ui/badge/Badge";
 import {
   formatGenderIdentityForDisplay,
@@ -87,9 +94,17 @@ export default function ViewDetails({ id, listPath = "/admin/supervisees" }: Vie
   const [editOpen, setEditOpen] = useState(false);
   const [resendOpen, setResendOpen] = useState(false);
   const { mutate: resendMutate, isPending: isResending } = useResendSuperviseeVerification();
+  const [approveEmailOpen, setApproveEmailOpen] = useState(false);
+  const { mutate: approveEmailMutate, isPending: isApprovingEmail } =
+    useApproveSuperviseeEmailVerification();
+  const passwordReset = useSupervisionPasswordReset();
 
   const handleResendVerification = () => {
     resendMutate(id, { onSuccess: () => setResendOpen(false) });
+  };
+
+  const handleApproveEmailVerification = () => {
+    approveEmailMutate(id, { onSettled: () => setApproveEmailOpen(false) });
   };
 
   const displayName = useMemo(() => {
@@ -164,6 +179,28 @@ export default function ViewDetails({ id, listPath = "/admin/supervisees" }: Vie
                 Resend verification
               </button>
             )}
+
+            {!s.emailVerified && (
+              <button
+                type="button"
+                onClick={() => setApproveEmailOpen(true)}
+                disabled={isApprovingEmail}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-success-700 bg-success-50 hover:bg-success-100 dark:bg-success-500/10 dark:text-success-400 dark:hover:bg-success-500/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <MailCheck className="h-4 w-4 shrink-0" aria-hidden />
+                Approve email verification
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => passwordReset.open(id, displayName || s.email)}
+              disabled={passwordReset.modalProps.isLoading}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-white/[0.05] dark:text-gray-300 dark:hover:bg-white/[0.1] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <KeyRound className="h-4 w-4 shrink-0" aria-hidden />
+              Reset password
+            </button>
           </div>
         </div>
 
@@ -371,6 +408,16 @@ export default function ViewDetails({ id, listPath = "/admin/supervisees" }: Vie
         onCancel={() => setResendOpen(false)}
         isLoading={isResending}
       />
+
+      <ApproveEmailVerificationModal
+        isOpen={approveEmailOpen}
+        fullName={displayName || s.email}
+        onConfirm={handleApproveEmailVerification}
+        onCancel={() => setApproveEmailOpen(false)}
+        isLoading={isApprovingEmail}
+      />
+
+      <ResetPasswordModal {...passwordReset.modalProps} />
     </>
   );
 }

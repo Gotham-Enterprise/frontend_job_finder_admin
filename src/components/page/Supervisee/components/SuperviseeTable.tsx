@@ -34,6 +34,7 @@ const SuperviseeTable: React.FC<SuperviseeTableProps> = ({
   onEditSupervisee,
   onResendVerification,
   onApproveEmailVerification,
+  onResetPassword,
   onToggleHideProfile,
   onRefresh,
 }) => {
@@ -214,6 +215,7 @@ const SuperviseeTable: React.FC<SuperviseeTableProps> = ({
                         onEdit={onEditSupervisee}
                         onResendVerification={onResendVerification}
                         onApproveEmailVerification={onApproveEmailVerification}
+                        onResetPassword={onResetPassword}
                         onToggleHideProfile={onToggleHideProfile}
                       />
                     </div>

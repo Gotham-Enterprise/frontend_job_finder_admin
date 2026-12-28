@@ -109,6 +109,7 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
   onRejectSupervisor,
   onResendVerification,
   onApproveEmailVerification,
+  onResetPassword,
   onToggleHideProfile,
   onRefresh,
 }) => {
@@ -352,6 +353,7 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
                         onReject={onRejectSupervisor}
                         onResendVerification={onResendVerification}
                         onApproveEmailVerification={onApproveEmailVerification}
+                        onResetPassword={onResetPassword}
                         onToggleHideProfile={onToggleHideProfile}
                       />
                     </div>

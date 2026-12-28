@@ -4,6 +4,8 @@ import React from "react";
 import { BoltIcon } from "@/icons";
 import ErrorState from "../../common/ErrorState";
 import { useSuperviseeLogic } from "@/services/hooks/useSuperviseeLogic";
+import { useSupervisionPasswordReset } from "@/services/hooks/useSupervisionPasswordReset";
+import ResetPasswordModal from "@/components/common/ResetPasswordModal";
 import { usePreservedNavigation } from "@/hooks/usePreservedNavigation";
 import { SuperviseesProps } from "@/services/types/SuperviseeTypes";
 import {
@@ -64,6 +66,7 @@ const Supervisees: React.FC<SuperviseesProps> = ({ className = "", variant = "su
     closeHideProfileModal,
     confirmHideProfile,
   } = useSuperviseeLogic(variant);
+  const passwordReset = useSupervisionPasswordReset();
 
   usePreservedNavigation({
     statePath: `${variant === "preceptees" ? "preceptee" : "supervisee"}-search-state`,
@@ -118,6 +121,7 @@ const Supervisees: React.FC<SuperviseesProps> = ({ className = "", variant = "su
           onEditSupervisee={openEditModal}
           onResendVerification={openResendModal}
           onApproveEmailVerification={openApproveEmailModal}
+          onResetPassword={passwordReset.open}
           onToggleHideProfile={openHideProfileModal}
           onRefresh={refetch}
         />
@@ -154,6 +158,8 @@ const Supervisees: React.FC<SuperviseesProps> = ({ className = "", variant = "su
         onCancel={closeApproveEmailModal}
         isLoading={isApprovingEmail}
       />
+
+      <ResetPasswordModal {...passwordReset.modalProps} />
 
       <HideProfileModal
         isOpen={hideProfileModal.isOpen}
