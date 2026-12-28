@@ -1,11 +1,12 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { Check, Mail, Pencil } from "lucide-react";
+import { Check, KeyRound, Mail, MailCheck, Pencil } from "lucide-react";
 import {
   useSupervisorDetails,
   useApproveSupervisor,
   useRejectSupervisor,
   useResendSupervisorVerification,
+  useApproveSupervisorEmailVerification,
   useEditSupervisorVerificationNotes,
   useSupervisionProfileDisplayOptions,
 } from "@/services/hooks/useSupervisors";
@@ -21,7 +22,9 @@ import BackToListButton from "@/components/ui/BackToListButton";
 import Badge from "@/components/ui/badge/Badge";
 import EmailVerifiedBadge from "@/components/ui/badge/EmailVerifiedBadge";
 import Avatar from "@/components/ui/avatar/Avatar";
-import { ApproveSupervisorModal, RejectSupervisorModal, SupervisorStatusBadge, EditVerificationNotesModal, EditSupervisorModal, ResendVerificationModal } from "../components";
+import { ApproveSupervisorModal, RejectSupervisorModal, SupervisorStatusBadge, EditVerificationNotesModal, EditSupervisorModal, ResendVerificationModal, ApproveEmailVerificationModal } from "../components";
+import ResetPasswordModal from "@/components/common/ResetPasswordModal";
+import { useSupervisionPasswordReset } from "@/services/hooks/useSupervisionPasswordReset";
 import { VerificationStatus } from "@/services/types/supervisor";
 import {
   formatWeeklyHoursAvailable,
@@ -153,6 +156,7 @@ export default function ViewDetails({
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [resendModalOpen, setResendModalOpen] = useState(false);
+  const [approveEmailModalOpen, setApproveEmailModalOpen] = useState(false);
   const [editNotesModalOpen, setEditNotesModalOpen] = useState(false);
   const [rejectNotes, setRejectNotes] = useState("");
   const [approveNotes, setApproveNotes] = useState("");
@@ -162,6 +166,9 @@ export default function ViewDetails({
   const { mutate: rejectMutate, isPending: isRejecting } = useRejectSupervisor();
   const { mutate: editNotesMutate, isPending: isSavingNotes } = useEditSupervisorVerificationNotes();
   const { mutate: resendMutate, isPending: isResending } = useResendSupervisorVerification();
+  const { mutate: approveEmailMutate, isPending: isApprovingEmail } =
+    useApproveSupervisorEmailVerification();
+  const passwordReset = useSupervisionPasswordReset();
 
   const handleApprove = () => {
     const trimmed = approveNotes.trim();
@@ -200,6 +207,10 @@ export default function ViewDetails({
 
   const handleResendVerification = () => {
     resendMutate(id, { onSuccess: () => setResendModalOpen(false) });
+  };
+
+  const handleApproveEmailVerification = () => {
+    approveEmailMutate(id, { onSettled: () => setApproveEmailModalOpen(false) });
   };
 
   const verificationBusy = isApproving || isRejecting || isSavingNotes;
@@ -310,6 +321,28 @@ export default function ViewDetails({
                 Resend verification
               </button>
             )}
+
+            {!s.emailVerified && (
+              <button
+                type="button"
+                onClick={() => setApproveEmailModalOpen(true)}
+                disabled={isApprovingEmail}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-success-700 bg-success-50 hover:bg-success-100 dark:bg-success-500/10 dark:text-success-400 dark:hover:bg-success-500/20 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <MailCheck className="h-4 w-4 shrink-0" aria-hidden />
+                Approve email verification
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => passwordReset.open(id, displayName || s.email)}
+              disabled={passwordReset.modalProps.isLoading}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-white/[0.05] dark:text-gray-300 dark:hover:bg-white/[0.1] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <KeyRound className="h-4 w-4 shrink-0" aria-hidden />
+              Reset password
+            </button>
 
             {verificationStatus !== "APPROVED" && (
               <button
@@ -697,6 +730,16 @@ export default function ViewDetails({
         onCancel={() => setResendModalOpen(false)}
         isLoading={isResending}
       />
+
+      <ApproveEmailVerificationModal
+        isOpen={approveEmailModalOpen}
+        fullName={displayName || s.email}
+        onConfirm={handleApproveEmailVerification}
+        onCancel={() => setApproveEmailModalOpen(false)}
+        isLoading={isApprovingEmail}
+      />
+
+      <ResetPasswordModal {...passwordReset.modalProps} />
     </>
   );
 }

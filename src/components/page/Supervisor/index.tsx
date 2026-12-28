@@ -3,6 +3,8 @@ import React from "react";
 import { BoltIcon } from "@/icons";
 import ErrorState from "../../common/ErrorState";
 import { SUPERVISOR_LIST_CONFIG, useSupervisorLogic } from "@/services/hooks/useSupervisorLogic";
+import { useSupervisionPasswordReset } from "@/services/hooks/useSupervisionPasswordReset";
+import ResetPasswordModal from "@/components/common/ResetPasswordModal";
 import { usePreservedNavigation } from "@/hooks/usePreservedNavigation";
 import { SUPERVISOR_LIST_LABELS, SupervisorsProps } from "@/services/types/SupervisorTypes";
 import {
@@ -92,6 +94,7 @@ const Supervisors: React.FC<SupervisorsProps> = ({ className = "", mode = "super
     closeHideProfileModal,
     confirmHideProfile,
   } = useSupervisorLogic(mode);
+  const passwordReset = useSupervisionPasswordReset();
 
   if (error && !isPending) {
     return (
@@ -149,6 +152,7 @@ const Supervisors: React.FC<SupervisorsProps> = ({ className = "", mode = "super
           onRejectSupervisor={openRejectModal}
           onResendVerification={openResendModal}
           onApproveEmailVerification={openApproveEmailModal}
+          onResetPassword={passwordReset.open}
           onToggleHideProfile={openHideProfileModal}
           onRefresh={refetch}
         />
@@ -205,6 +209,8 @@ const Supervisors: React.FC<SupervisorsProps> = ({ className = "", mode = "super
         onCancel={closeApproveEmailModal}
         isLoading={isApprovingEmail}
       />
+
+      <ResetPasswordModal {...passwordReset.modalProps} />
 
       <HideProfileModal
         isOpen={hideProfileModal.isOpen}

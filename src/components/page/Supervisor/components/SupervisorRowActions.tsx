@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Check, Eye, Mail, MailCheck, MoreVertical, Pause, Pencil, Play, X } from "lucide-react";
+import { Check, Eye, KeyRound, Mail, MailCheck, MoreVertical, Pause, Pencil, Play, X } from "lucide-react";
 import { Dropdown } from "../../../ui/dropdown/Dropdown";
 import { DropdownItem } from "../../../ui/dropdown/DropdownItem";
 import { Supervisor } from "@/services/types/supervisor";
@@ -17,6 +17,7 @@ interface SupervisorRowActionsProps {
   onReject: (id: string, name: string) => void;
   onResendVerification: (id: string, name: string) => void;
   onApproveEmailVerification: (id: string, name: string) => void;
+  onResetPassword: (id: string, name: string) => void;
   onToggleHideProfile: (id: string, name: string, currentlyHidden: boolean) => void;
 }
 
@@ -28,6 +29,7 @@ const SupervisorRowActions: React.FC<SupervisorRowActionsProps> = ({
   onReject,
   onResendVerification,
   onApproveEmailVerification,
+  onResetPassword,
   onToggleHideProfile,
 }) => {
   const [open, setOpen] = useState(false);
@@ -87,6 +89,14 @@ const SupervisorRowActions: React.FC<SupervisorRowActionsProps> = ({
             <MailCheck {...iconProps} /> Approve email verification
           </DropdownItem>
         )}
+
+        <DropdownItem
+          tag="button"
+          className={itemClass}
+          onClick={run(() => onResetPassword(supervisor.id, name))}
+        >
+          <KeyRound {...iconProps} /> Reset password
+        </DropdownItem>
 
         <DropdownItem
           tag="button"

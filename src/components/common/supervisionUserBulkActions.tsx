@@ -1,5 +1,5 @@
 import React from "react";
-import { Mail, MailCheck, Pause, Play } from "lucide-react";
+import { KeyRound, Mail, MailCheck, Pause, Play } from "lucide-react";
 import { BulkRowAction } from "@/components/common/BulkActionsBar";
 import { supervisionUserApi } from "@/services/api/supervisionUser";
 
@@ -39,6 +39,17 @@ export function supervisionUserBulkActions<T extends SupervisionUserRow>(
       doneMessage: "Email verified for",
       refreshAfter: true,
       primary: true,
+    },
+    {
+      key: "reset-password",
+      label: "Reset Password",
+      icon: <KeyRound className={iconClass} />,
+      ids: selectedIdsWhere(() => true),
+      run: supervisionUserApi.bulkSendPasswordReset,
+      confirmTitle: "Reset Passwords",
+      confirmMessage: (target) =>
+        `Email a password reset link to ${target}? Each link expires in 1 hour.`,
+      doneMessage: "Password reset email sent to",
     },
     {
       key: "pause",
