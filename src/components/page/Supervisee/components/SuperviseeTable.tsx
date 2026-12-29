@@ -16,6 +16,7 @@ import { supervisionUserBulkActions } from "@/components/common/supervisionUserB
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { Supervisee } from "@/services/types/supervisee";
 import EmailVerifiedBadge from "../../../ui/badge/EmailVerifiedBadge";
+import SignupSourceBadge from "../../../ui/badge/SignupSourceBadge";
 import VisibilityBadge from "../../../ui/badge/VisibilityBadge";
 import SuperviseeRowActions from "./SuperviseeRowActions";
 import { SuperviseeTableProps } from "@/services/types/SuperviseeTypes";
@@ -182,6 +183,11 @@ const SuperviseeTable: React.FC<SuperviseeTableProps> = ({
                   {/* Visibility in Find a Supervisor app */}
                   <TableCell className="px-4 py-3 whitespace-nowrap">
                     <VisibilityBadge hidden={supervisee.hideProfile} />
+                  </TableCell>
+
+                  {/* Where the account signed up from */}
+                  <TableCell className="px-4 py-3 whitespace-nowrap">
+                    <SignupSourceBadge source={supervisee.source} />
                   </TableCell>
 
                   <TableCell className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">

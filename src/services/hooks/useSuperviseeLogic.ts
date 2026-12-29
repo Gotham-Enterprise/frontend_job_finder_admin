@@ -50,6 +50,7 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
     if (hasUrlParams) {
       const keyword = searchParams.get("keyword") || "";
       const emailVerifiedParam = parseEmailVerifiedFilter(searchParams.get("emailVerified"));
+      const sourceParam = searchParams.get("source") || undefined;
       const urlPage = searchParams.get("page");
 
       const urlFilters: SuperviseeFilters = {
@@ -57,9 +58,11 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
         limit: parseInt(searchParams.get("limit") || "10", 10),
         keyword,
         emailVerified: emailVerifiedParam,
+        source: sourceParam,
       };
 
-      const isSimpleNavigation = (!urlPage || urlPage === "1") && !keyword && !emailVerifiedParam;
+      const isSimpleNavigation =
+        (!urlPage || urlPage === "1") && !keyword && !emailVerifiedParam && !sourceParam;
 
       if (isSimpleNavigation && typeof window !== "undefined") {
         localStorage.removeItem(stateKey);
@@ -84,6 +87,7 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
               limit: parsed.limit || 10,
               keyword: parsed.keyword || "",
               emailVerified: parseEmailVerifiedFilter(parsed.emailVerified),
+              source: parsed.source || undefined,
               sortBy: parsed.sortBy || undefined,
               sortOrder: parsed.sortOrder || undefined,
             };
@@ -152,6 +156,7 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
     if (filters.limit && filters.limit !== 10) params.set("limit", filters.limit.toString());
     if (filters.keyword) params.set("keyword", encodeURIComponent(filters.keyword));
     if (filters.emailVerified) params.set("emailVerified", filters.emailVerified);
+    if (filters.source) params.set("source", filters.source);
 
     const newURL = params.toString() ? `?${params.toString()}` : "";
     const currentURL = window.location.search;
@@ -187,6 +192,7 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
           limit: filters.limit,
           keyword: filters.keyword,
           emailVerified: filters.emailVerified,
+          source: filters.source,
           sortBy: filters.sortBy,
           sortOrder: filters.sortOrder,
         }),
@@ -211,6 +217,7 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
       { key: "howSoon", label: "How Soon" },
       { key: "emailVerified", label: "Email" },
       { key: "visibility", label: "Visibility", sortKey: "hideProfile" },
+      { key: "source", label: "Source" },
       { key: "createdAt", label: "Registered", sortKey: "createdAt" },
       { key: "actions", label: "", className: "text-right" },
     ],
@@ -345,8 +352,8 @@ export const useSuperviseeLogic = (variant: SuperviseeListVariant = "supervisees
   );
 
   const hasActiveFilters = useMemo(
-    () => !!(searchInput || filters.emailVerified),
-    [searchInput, filters.emailVerified],
+    () => !!(searchInput || filters.emailVerified || filters.source),
+    [searchInput, filters.emailVerified, filters.source],
   );
 
   useEffect(() => {

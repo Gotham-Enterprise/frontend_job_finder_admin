@@ -69,6 +69,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
           ? (statusParam as VerificationStatus)
           : undefined;
       const emailVerifiedParam = parseEmailVerifiedFilter(searchParams.get("emailVerified"));
+      const sourceParam = searchParams.get("source") || undefined;
       const urlPage = searchParams.get("page");
       const dateParams = Object.fromEntries(
         SUBSCRIPTION_DATE_FILTER_KEYS.map((key) => [key, searchParams.get(key) || undefined])
@@ -82,12 +83,13 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
         supervisorType: typeParam || undefined,
         subscriptionType: validSubscription,
         emailVerified: emailVerifiedParam,
+        source: sourceParam,
         ...dateParams,
       };
 
       const isSimpleNavigation =
         (!urlPage || urlPage === "1") && !keyword && !statusParam && !typeParam &&
-        !subscriptionParam && !emailVerifiedParam &&
+        !subscriptionParam && !emailVerifiedParam && !sourceParam &&
         !Object.values(dateParams).some(Boolean);
 
       if (isSimpleNavigation && typeof window !== "undefined") {
@@ -116,6 +118,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
               supervisorType: parsed.supervisorType || undefined,
               subscriptionType: parsed.subscriptionType || undefined,
               emailVerified: parseEmailVerifiedFilter(parsed.emailVerified),
+              source: parsed.source || undefined,
               ...Object.fromEntries(
                 SUBSCRIPTION_DATE_FILTER_KEYS.map((key) => [key, parsed[key] || undefined])
               ),
@@ -209,6 +212,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
     if (filters.supervisorType) params.set("supervisorType", filters.supervisorType);
     if (filters.subscriptionType) params.set("subscriptionType", filters.subscriptionType);
     if (filters.emailVerified) params.set("emailVerified", filters.emailVerified);
+    if (filters.source) params.set("source", filters.source);
     SUBSCRIPTION_DATE_FILTER_KEYS.forEach((key) => {
       const value = filters[key];
       if (value) params.set(key, value);
@@ -252,6 +256,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
           supervisorType: filters.supervisorType,
           subscriptionType: filters.subscriptionType,
           emailVerified: filters.emailVerified,
+          source: filters.source,
           ...Object.fromEntries(SUBSCRIPTION_DATE_FILTER_KEYS.map((key) => [key, filters[key]])),
           sortBy: filters.sortBy,
           sortOrder: filters.sortOrder,
@@ -283,6 +288,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
       { key: "emailVerified", label: "Email Verified" },
       { key: "visibility", label: "Visibility", sortKey: "hideProfile" },
       { key: "subscription", label: "Subscription" },
+      { key: "source", label: "Source" },
       { key: "createdAt", label: "Submitted", sortKey: "createdAt" },
       { key: "actions", label: "", className: "text-right" },
     ],
@@ -473,6 +479,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
       supervisorType: undefined,
       subscriptionType: undefined,
       emailVerified: undefined,
+      source: undefined,
     });
     setSearchInput("");
     if (typeof window !== "undefined") {
@@ -515,6 +522,7 @@ export const useSupervisorLogic = (mode: SupervisorListMode = "supervisors") => 
       filters.supervisorType ||
       filters.subscriptionType ||
       filters.emailVerified ||
+      filters.source ||
       SUBSCRIPTION_DATE_FILTER_KEYS.some((key) => filters[key])
     );
   }, [searchInput, filters]);

@@ -15,6 +15,7 @@ import { supervisionUserBulkActions } from "@/components/common/supervisionUserB
 import { useRowSelection } from "@/hooks/useRowSelection";
 import { Supervisor } from "@/services/types/supervisor";
 import EmailVerifiedBadge from "../../../ui/badge/EmailVerifiedBadge";
+import SignupSourceBadge from "../../../ui/badge/SignupSourceBadge";
 import VisibilityBadge from "../../../ui/badge/VisibilityBadge";
 import SupervisorStatusBadge from "./SupervisorStatusBadge";
 import SupervisorRowActions from "./SupervisorRowActions";
@@ -316,6 +317,11 @@ const SupervisorTable: React.FC<SupervisorTableProps> = ({
                   {/* Subscription: paid/free, plan, current billing period */}
                   <TableCell className="px-4 py-3 whitespace-nowrap">
                     <SubscriptionCell subscription={supervisor.subscription} />
+                  </TableCell>
+
+                  {/* Where the account signed up from */}
+                  <TableCell className="px-4 py-3 whitespace-nowrap">
+                    <SignupSourceBadge source={supervisor.source} />
                   </TableCell>
 
                   {/* Submitted date */}

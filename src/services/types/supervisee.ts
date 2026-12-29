@@ -38,6 +38,8 @@ export interface Supervisee {
   degreeProgram?: string | null;
   /** Whether the supervisee's profile is hidden from public listings; drives the Hide/Show action. */
   hideProfile: boolean;
+  /** Where the account signed up from, e.g. "Google Ads", "Direct" or "Not tracked". */
+  source: string;
   createdAt: string;
 }
 
@@ -51,6 +53,7 @@ export interface SuperviseeFilters {
   limit?: number;
   keyword?: string;
   emailVerified?: EmailVerifiedFilter;
+  source?: string;
   needType?: SuperviseeNeedType;
   sortBy?: SuperviseeSortBy;
   sortOrder?: "asc" | "desc";

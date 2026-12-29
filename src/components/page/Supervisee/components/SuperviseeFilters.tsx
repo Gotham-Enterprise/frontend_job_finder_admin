@@ -2,6 +2,7 @@ import React from "react";
 import Label from "../../../form/Label";
 import { SuperviseeFiltersProps } from "@/services/types/SuperviseeTypes";
 import { EMAIL_VERIFIED_FILTER_OPTIONS } from "@/services/types/emailVerifiedFilter";
+import SignupSourceFilter from "@/components/common/SignupSourceFilter";
 
 const SuperviseeFilters: React.FC<SuperviseeFiltersProps> = ({
   filters,
@@ -35,6 +36,11 @@ const SuperviseeFilters: React.FC<SuperviseeFiltersProps> = ({
           Clear email verified filter
         </button>
       )}
+
+      <SignupSourceFilter
+        value={filters.source}
+        onChange={(source) => onFilterChange("source", source)}
+      />
     </div>
   );
 };
