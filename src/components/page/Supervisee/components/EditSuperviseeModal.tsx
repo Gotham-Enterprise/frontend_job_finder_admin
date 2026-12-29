@@ -33,6 +33,7 @@ import {
 import {
   filterSuperviseeOccupationChoices,
   getEligiblePreceptorOccupations,
+  isOccupationPairingAllowed,
   getEligibleSupervisorTypes,
   groupSuperviseeOccupationChoices,
   isMedicalDirectorType,
@@ -232,7 +233,18 @@ export const EditSuperviseeModal: React.FC<EditSuperviseeModalProps> = ({
     const selectedType = supervisorTypesData.find(
       (t) => t.name === formData.typeOfSupervisorNeeded,
     );
-    const all = selectedType?.occupations.map((o) => ({ label: o.name, value: o.name })) ?? [];
+    // Occupation pairing: a BCaBA / RBT may only request a BCBA (and nobody else
+    // may), a psychology supervisee only a Psychologist; the backend enforces
+    // the same rule on save.
+    const all = (selectedType?.occupations ?? [])
+      .filter((o) =>
+        isOccupationPairingAllowed({
+          supervisorType: formData.typeOfSupervisorNeeded,
+          supervisorOccupation: o.name,
+          superviseeOccupation: eligibilityOccupationName,
+        }),
+      )
+      .map((o) => ({ label: o.name, value: o.name }));
     if (isPreceptee) {
       const allowed = new Set(
         getEligiblePreceptorOccupations(eligibilityOccupationName).map((n) => n.toLowerCase()),
@@ -361,6 +373,18 @@ export const EditSuperviseeModal: React.FC<EditSuperviseeModalProps> = ({
           !isSupervisorTypeEligibleForSupervisee(selectedType, occupationName)
         ) {
           next.typeOfSupervisorNeeded = "";
+          next.superviseeOccupation = "";
+          next.superviseeSpecialty = "";
+        } else if (
+          next.superviseeOccupation &&
+          !isOccupationPairingAllowed({
+            supervisorType: next.typeOfSupervisorNeeded,
+            supervisorOccupation: next.superviseeOccupation,
+            superviseeOccupation: occupationName,
+          })
+        ) {
+          // Type still fits, but not the desired supervisor occupation (e.g.
+          // LCSW after switching to Psychologist Intern).
           next.superviseeOccupation = "";
           next.superviseeSpecialty = "";
         }
